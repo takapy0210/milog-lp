@@ -69,6 +69,25 @@ test("index.html: 未実装の機能を告知しない", () => {
   }
 });
 
+test("事実より軽い言い回し・守れない約束を書かない", () => {
+  const text = read("privacy.html") + read("support.html");
+  for (const phrase of [
+    "しばらく残る", // 削除しても自動では消えない(依頼があるまで残る)
+    "アプリ内でもお知らせ", // アプリ内に知らせる手段が無い
+    "新しいアカウントになります", // 入れ直したときの挙動は端末しだいで断定できない
+    "だけが期限つきの URL で見られる", // URL を持っていれば期限内は誰でも見られる
+  ]) {
+    assert.ok(!text.includes(phrase), `「${phrase}」は事実と合わない`);
+  }
+});
+
+test("privacy.html: 削除しても残ること・保存している項目・共有の範囲を書いている", () => {
+  const html = read("privacy.html");
+  for (const phrase of ["サーバーに残ります", "開始日", "判定", "ほかのログの名前", "自分の端末に保存", "メンバーを外す機能はありません"]) {
+    assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
+  }
+});
+
 test("問い合わせ欄は、スクリプトが動かなくても「準備中」と読める", () => {
   const html = read("support.html");
   assert.match(html, /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
@@ -93,6 +112,14 @@ const { SITE, contactHref, applyContact } = require("../site.js");
 test("contactHref: Google フォームの https URL だけを通す", () => {
   assert.equal(contactHref("https://docs.google.com/forms/d/e/abc123/viewform"), "https://docs.google.com/forms/d/e/abc123/viewform");
   assert.equal(contactHref("  https://forms.gle/AbCd1234  "), "https://forms.gle/AbCd1234");
+  assert.equal(contactHref("https://docs.google.com/forms/d/abc_-123/viewform?usp=sf_link"), "https://docs.google.com/forms/d/abc_-123/viewform?usp=sf_link");
+  // 編集用の URL の貼り間違いと、/forms/ の外へ出る形は通さない
+  for (const bad of ["https://docs.google.com/forms/d/abc123/edit", "https://docs.google.com/forms/../document/d/xyz/edit",
+    "https://docs.google.com/forms/../url?q=%68ttps%3A%2F%2Fevil.example", "https://docs.google.com/forms/u/0/",
+    "https://docs.google.com/forms//evil.example", "https://forms.gle/x?next=//evil.example",
+    "https://docs.google.com/forms/d/e/abc123/viewform?usp=sf_link&next=//evil.example"]) {
+    assert.equal(contactHref(bad), null, bad);
+  }
   for (const bad of ["", "   ", undefined, null, 42, "http://forms.gle/x", "javascript:alert(1)",
     "https://example.com/forms.gle/x", "https://docs.google.com.evil.example/forms/x",
     "https://forms.gle/", "https://forms.gle/a b", 'https://forms.gle/a"onclick="x']) {

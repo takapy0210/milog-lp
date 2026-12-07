@@ -5,11 +5,15 @@
 
   var SITE = { contactFormUrl: "" };
 
-  // Google フォームの https URL だけを通す(それ以外はリンクにしない)
+  // Google フォームの「回答用」の URL だけを通す(それ以外はリンクにしない)。
+  // 短縮(https://forms.gle/xxxx)か、回答ページ(https://docs.google.com/forms/d/…/viewform)。編集用(/edit)は通さない
   function contactHref(url) {
     if (typeof url !== "string") return null;
     var trimmed = url.trim();
-    return /^https:\/\/(?:docs\.google\.com\/forms\/|forms\.gle\/)[A-Za-z0-9_\-\/?=&.%]+$/.test(trimmed) ? trimmed : null;
+    var ok =
+      /^https:\/\/forms\.gle\/[A-Za-z0-9]+$/.test(trimmed) ||
+      /^https:\/\/docs\.google\.com\/forms\/d\/(?:e\/)?[A-Za-z0-9_-]+\/viewform(?:\?usp=[a-z_]+)?$/.test(trimmed);
+    return ok ? trimmed : null;
   }
 
   function applyContact(doc, url) {
