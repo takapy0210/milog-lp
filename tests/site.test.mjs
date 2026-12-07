@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const pages = ["index.html", "support.html", "privacy.html"];
+const read = (name) => readFileSync(join(root, name), "utf8");
+const BASE = "https://takapy0210.github.io/milog-lp/";
+
+for (const page of pages) {
+  test(`${page}: 基本のメタ情報がある`, () => {
+    const html = read(page);
+    assert.match(html, /^<!DOCTYPE html>\s*<html lang="ja">/);
+    assert.match(html, /<meta charset="UTF-8">/);
+    assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
+    assert.match(html, /<title>[^<]*Milog[^<]*<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]{20,}">/);
+    assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
+    assert.match(html, /<script src="\.\/site\.js" defer><\/script>/);
+    assert.match(html, /<main[\s>]/);
+  });
+
+  test(`${page}: ヘッダーとフッターから 3 ページへ行ける`, () => {
+    const html = read(page);
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? "";
+    const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
+    assert.match(header, /href="\.\/"/);
+    assert.match(header, /href="\.\/support\.html"/);
+    assert.match(footer, /href="\.\/support\.html"/);
+    assert.match(footer, /href="\.\/privacy\.html"/);
+  });
+
+  test(`${page}: 手元の参照先がすべて在り、ルート相対を使わない`, () => {
+    const refs = [...read(page).matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+    for (const ref of refs) {
+      assert.ok(!ref.startsWith("/"), `ルート相対は Pages のサブパスで壊れる: ${ref}`);
+      if (/^(https?:|mailto:|#)/.test(ref)) continue;
+      const path = ref.split("#")[0].split("?")[0];
+      const target = path === "./" ? "index.html" : path;
+      assert.ok(existsSync(join(root, target)), `${ref} が無い`);
+    }
+  });
+
+  test(`${page}: 外部のリソースを読み込まない・絶対 URL は自サイトだけ`, () => {
+    const html = read(page);
+    assert.doesNotMatch(html, /<(?:script|img|iframe|video|source)[^>]+src="https?:/);
+    assert.doesNotMatch(html, /<link[^>]+rel="(?:stylesheet|preconnect|preload)"[^>]+href="https?:/);
+    for (const m of html.matchAll(/<(?:meta|link)[^>]+(?:content|href)="(https?:[^"]+)"/g)) {
+      assert.ok(m[1].startsWith(BASE), `${m[1]} は ${BASE} で始める`);
+    }
+  });
+
+  test(`${page}: 絵文字と色の直値を使わない`, () => {
+    const html = read(page);
+    assert.doesNotMatch(html, /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    const withoutMeta = html.replace(/<meta name="theme-color"[^>]*>/g, "");
+    assert.doesNotMatch(withoutMeta, /#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Za-z_-])/);
+    assert.doesNotMatch(html, /\sstyle="[^"]*(?:rgb|hsl)\(/);
+  });
+}
+
+test("index.html: 未実装の機能を告知しない", () => {
+  const html = read("index.html");
+  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Vlog", "vlog", "¥"]) {
+    assert.ok(!html.includes(word), `「${word}」は載せない`);
+  }
+});
+
+test("問い合わせ欄は、スクリプトが動かなくても「準備中」と読める", () => {
+  const html = read("support.html");
+  assert.match(html, /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
+  assert.match(read("privacy.html"), /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
+});
+
+test("styles.css: 色の直値は変数の定義行だけ・外部を読み込まない", () => {
+  const css = read("styles.css");
+  assert.doesNotMatch(css, /@import|url\(\s*["']?https?:/);
+  for (const [i, lineText] of css.split("\n").entries()) {
+    if (/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/.test(lineText)) {
+      assert.match(lineText, /^\s*--[\w-]+:/, `styles.css:${i + 1} は変数にする: ${lineText.trim()}`);
+    }
+  }
+  assert.match(css, /@media \(prefers-color-scheme: dark\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+const require = createRequire(import.meta.url);
+const { SITE, contactHref, applyContact } = require("../site.js");
+
+test("contactHref: Google フォームの https URL だけを通す", () => {
+  assert.equal(contactHref("https://docs.google.com/forms/d/e/abc123/viewform"), "https://docs.google.com/forms/d/e/abc123/viewform");
+  assert.equal(contactHref("  https://forms.gle/AbCd1234  "), "https://forms.gle/AbCd1234");
+  for (const bad of ["", "   ", undefined, null, 42, "http://forms.gle/x", "javascript:alert(1)",
+    "https://example.com/forms.gle/x", "https://docs.google.com.evil.example/forms/x",
+    "https://forms.gle/", "https://forms.gle/a b", 'https://forms.gle/a"onclick="x']) {
+    assert.equal(contactHref(bad), null, String(bad));
+  }
+});
+
+function fakeDoc(count) {
+  const nodes = Array.from({ length: count }, () => ({ children: ["準備中"], replaceChildren(...c) { this.children = c; } }));
+  return { nodes, querySelectorAll: (sel) => (sel === "[data-contact-link]" ? nodes : []), createElement: (tag) => ({ tag }) };
+}
+
+test("applyContact: URL があればリンクに置き換え、無ければ触らない", () => {
+  const doc = fakeDoc(2);
+  assert.equal(applyContact(doc, "https://forms.gle/AbCd1234"), 2);
+  const link = doc.nodes[0].children[0];
+  assert.deepEqual([link.tag, link.href, link.target, link.rel], ["a", "https://forms.gle/AbCd1234", "_blank", "noopener"]);
+  assert.equal(link.textContent, "問い合わせフォームを開く");
+
+  const untouched = fakeDoc(1);
+  assert.equal(applyContact(untouched, "javascript:alert(1)"), 0);
+  assert.deepEqual(untouched.nodes[0].children, ["準備中"]);
+});
+
+test("公開前の既定値は空(準備中)か、Google フォームの URL", () => {
+  assert.ok(SITE.contactFormUrl === "" || contactHref(SITE.contactFormUrl) !== null);
+});
