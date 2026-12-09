@@ -147,3 +147,18 @@ test("applyContact: URL があればリンクに置き換え、無ければ触�
 test("公開前の既定値は空(準備中)か、Google フォームの URL", () => {
   assert.ok(SITE.contactFormUrl === "" || contactHref(SITE.contactFormUrl) !== null);
 });
+
+test("ロゴは決定したアプリアイコン(生きものの m と ilog、シークバーの赤い点)", () => {
+  const svg = readFileSync(join(root, "assets", "icon.svg"), "utf8");
+  assert.match(svg, /<circle cx="[\d.]+" cy="[\d.]+" r="27" fill="#C93A3A"\/>/, "シークバーの再生位置(i の点)");
+  assert.match(svg, /stroke-opacity="0\.28"/, "シークバーの薄い側");
+  assert.doesNotMatch(svg, /<text|<image|href=|<style|font-family/, "文字・画像・外部参照を含まない");
+  // PNG の IHDR から幅と高さを読む
+  const size = (name) => {
+    const data = readFileSync(join(root, "assets", name));
+    return [data.readUInt32BE(16), data.readUInt32BE(20)];
+  };
+  assert.deepEqual(size("favicon-32.png"), [32, 32]);
+  assert.deepEqual(size("icon-180.png"), [180, 180]);
+  assert.deepEqual(size("og.png"), [1200, 630]);
+});
