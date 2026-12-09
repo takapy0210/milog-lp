@@ -257,8 +257,8 @@ test("ヒーロー: スマホ幅では生きものを小さくして見出しの
 });
 
 test("index.html: 訴求(自動のタグ付け・場面だけ振り返る・パートナーや友達と共有)を伝える", () => {
-  const html = read("index.html");
-  const lead = html.match(/<p class="lead">([^<]+)<\/p>/)?.[1] ?? "";
+  const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
+  const lead = (html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
   for (const phrase of ["自動でタグ", "場面だけ", "パートナーや友達", "共有"]) {
     assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
   }
@@ -266,4 +266,30 @@ test("index.html: 訴求(自動のタグ付け・場面だけ振り返る・パ�
   for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "4 人まで"]) {
     assert.ok(share.includes(phrase), `共有の節に「${phrase}」`);
   }
+});
+
+test("index.html: 日本語は文節で折り返す(Safari でも効く <wbr> と keep-all。auto-phrase は Chrome だけ)", () => {
+  const html = read("index.html");
+  const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0];
+  assert.ok(main, "main に phrases を付ける");
+  // 折り返しうる長さ(10 文字以上)の見出し・文は、文節の切れ目を持つ
+  for (const m of main.matchAll(/<(h1|h2|h3|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const text = m[2].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
+    if (text.length >= 10) assert.match(m[2], /<wbr>/, `<${m[1]}> ${text}`);
+  }
+  const css = read("styles.css");
+  assert.match(css, /\.phrases :is\(h1, h2, h3, p, figcaption\) \{ word-break: keep-all; \}/);
+  assert.doesNotMatch(css, /word-break: auto-phrase/, "Safari で効かない");
+  // Safari は keep-all でも「の直後で折り返すので、かっこで始まる句は nowrap でまとめる
+  for (const m of main.matchAll(/(.{0,17})「/g)) {
+    if (m[1].endsWith("」")) continue; // 「…」「…」と続くときは、前のかっこと同じまとまり
+    assert.ok(m[1].endsWith('<span class="nw">'), main.slice(m.index, m.index + 40));
+  }
+  assert.match(css, /\.nw \{ white-space: nowrap; \}/);
+});
+
+test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 → 共有 → できること → 締め", () => {
+  const html = read("index.html");
+  const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(order, ["hero", "logs", "how", "share", "features", "closing"]);
 });

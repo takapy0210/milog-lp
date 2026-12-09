@@ -65,7 +65,10 @@ a { color: inherit; text-underline-offset: 3px; }
 h1 { font-size: clamp(32px, 7.2vw, 56px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
 h2 { font-size: clamp(24px, 4.6vw, 34px); line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
 h3 { font-size: 17px; line-height: 1.5; font-weight: 600; }
-h1, h2, h3, .lead { word-break: auto-phrase; }
+/* 日本語は文節で折り返す。文節で折り返す CSS の値(auto-phrase)は Chrome にしか無く Safari で効かないので、文節の切れ目に <wbr> を入れ、それ以外では折り返さない */
+.phrases :is(h1, h2, h3, p, figcaption) { word-break: keep-all; }
+/* Safari の keep-all は「の直後でも折り返すので、かっこで始まる句はまとめる */
+.nw { white-space: nowrap; }
 h1, h2, h3 { text-wrap: balance; }
 h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font-round); }
 .lead { font-size: clamp(16px, 2.4vw, 18px); color: var(--text-muted); max-width: 34em; }
