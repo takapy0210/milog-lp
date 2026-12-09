@@ -184,3 +184,40 @@ test("小さい表示(ヘッダーとファビコン)は、m とシークバー�
     assert.match(html, /<link rel="apple-touch-icon" href="\.\/assets\/icon-180\.png">/, `${page}: ホーム画面用はアプリアイコンのまま`);
   }
 });
+
+test("index.html: 生きもの(マスコット)はアイコンと同じ図形で、読み上げからは隠す", () => {
+  const html = read("index.html");
+  const icon = readFileSync(join(root, "assets", "icon.svg"), "utf8");
+  const mascots = html.match(/<svg class="mascot"[\s\S]*?<\/svg>/g) ?? [];
+  assert.equal(mascots.length, 2, "ヒーローと締めの 2 か所");
+  const d = (needle) => icon.match(new RegExp(`<path d="(${needle}[^"]*)"`))[1];
+  const [, cx, cy, r] = icon.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="(24)"/);
+  for (const svg of mascots) {
+    assert.match(svg, /^<svg class="mascot" viewBox="[\d. ]+" aria-hidden="true">/);
+    assert.ok(svg.includes(`<path class="mascot-m" d="${d("M304.7")}"/>`), "m");
+    assert.ok(svg.includes(`<path class="mascot-tail" d="${d("M729.3")}"/>`), "しっぽ");
+    assert.ok(svg.includes(`<circle class="mascot-eye" cx="${cx}" cy="${cy}" r="${r}"/>`), "目");
+    assert.ok(svg.includes('<circle class="seek-dot" cx="271.7" cy="570" r="27"/>'), "シークバーの点");
+    assert.doesNotMatch(svg, /\s(?:fill|stroke|style)="/, "色と線は CSS で決める");
+  }
+});
+
+test("styles.css: 動きは「視差効果を減らす」で止まり、スクロールの演出は対応ブラウザだけ", () => {
+  const css = read("styles.css");
+  const reduce = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(reduce, /animation: none !important/);
+  // スクロールに合わせて出す演出で中身を隠すのは、対応していて、動きを減らす設定でないときだけ
+  const scroll = css.indexOf("@supports (animation-timeline: view())");
+  assert.ok(scroll > 0);
+  assert.match(css.slice(scroll), /^@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\) \{/);
+  // 止まったときの生きものは、アイコンと同じ位置(シークバーの 11.4%)
+  assert.match(css, /\.seek-dot \{[^}]*transform: translateX\(54\.7px\)/);
+  assert.match(css, /\.seek-done \{[^}]*stroke-dashoffset: 88\.6/);
+});
+
+test("styles.css: 録画の赤は変数で持ち、ライトとダークで変える", () => {
+  const css = read("styles.css");
+  const dark = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"), css.indexOf("*, *::before"));
+  assert.match(css.slice(0, css.indexOf("@media (prefers-color-scheme: dark)")), /--rec: #C93A3A;/);
+  assert.match(dark, /--rec: #FF6B6B;/);
+});
