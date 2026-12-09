@@ -222,12 +222,9 @@ test("styles.css: 録画の赤は変数で持ち、ライトとダークで変�
   assert.match(dark, /--rec: #FF6B6B;/);
 });
 
-test("styles.css: 締めのパネルは、ライトが紫・ダークが白(アイコンと同じ白地に墨)", () => {
+test("styles.css: 締めのパネルは、ライトが白・ダークが黒(カードと同じ面の色)で、枠と影で縁を出す", () => {
   const css = read("styles.css");
-  const darkAt = css.indexOf("@media (prefers-color-scheme: dark)");
-  const dark = css.slice(darkAt, css.indexOf("*, *::before"));
-  assert.match(css.slice(0, darkAt), /--closing-bg: #CDBDEB;/);
-  assert.match(dark, /--closing-bg: #FFFFFF;/);
-  assert.match(css, /\.closing > \.wrap \{[^}]*background: var\(--closing-bg\);[^}]*color: var\(--ink\);/);
-  assert.match(css, /\.closing \.mascot \{[^}]*--eye: var\(--closing-bg\);/, "目はパネルの色で抜く");
+  assert.match(css, /\.closing > \.wrap \{[^}]*background: var\(--surface\);[^}]*border: 1px solid var\(--border\);[^}]*box-shadow: var\(--shadow-card\);/);
+  assert.match(css, /\.closing \.mascot \{[^}]*--eye: var\(--surface\);/, "目はパネルの色で抜く");
+  assert.doesNotMatch(css, /--closing-bg|--rec-on-pastel/, "使わなくなった変数を残さない");
 });

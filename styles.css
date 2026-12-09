@@ -24,9 +24,7 @@
   --r-lg: 24px;
   --r-full: 999px;
   --rec: #C93A3A;
-  --rec-on-pastel: #C93A3A;
   --marker: #CDBDEB;
-  --closing-bg: #CDBDEB;
   --blob-opacity: 0.9;
   --font-round: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", ui-rounded, "Arial Rounded MT Bold", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
@@ -46,7 +44,6 @@
     --header-bg: rgba(17, 17, 19, 0.82);
     --rec: #FF6B6B;
     --marker: #5A4A82;
-    --closing-bg: #FFFFFF;
     --blob-opacity: 0.34;
   }
 }
@@ -175,10 +172,8 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 .theme-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .swatches { display: flex; gap: 8px; }
 .swatch { width: 24px; height: 24px; border-radius: var(--r-full); box-shadow: 0 0 0 1px var(--border); }
-.closing > .wrap { justify-items: center; text-align: center; background: var(--closing-bg); color: var(--ink); border-radius: 40px; padding: 48px 24px 56px; }
-.closing .mascot { color: var(--ink); --eye: var(--closing-bg); }
-.closing .seek-dot { fill: var(--rec-on-pastel); }
-.closing .button.is-disabled { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); }
+.closing > .wrap { justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); border-radius: 40px; padding: 48px 24px 56px; }
+.closing .mascot { --eye: var(--surface); }
 
 @media (min-width: 720px) {
   .hero > .wrap { grid-template-columns: 1.15fr 0.85fr; }
