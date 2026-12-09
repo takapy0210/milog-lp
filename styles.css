@@ -123,7 +123,7 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 
 .hero > .wrap { gap: 40px; align-items: center; }
 .hero-copy { display: grid; gap: 20px; justify-items: start; }
-.hero-head, .hero-title { display: grid; gap: 20px; justify-items: start; }
+.hero-head { display: grid; gap: 20px; justify-items: start; }
 .hero-actions { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
 .hero { overflow-x: clip; }
 .marker { background: linear-gradient(transparent 64%, var(--marker) 64% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -191,7 +191,7 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
   /* 生きものは小さくして見出しの左に置き、スマホの絵をファーストビューに入れる */
   .hero-head { display: flex; align-items: center; gap: 14px; }
   .hero-head .mascot { width: 76px; flex: none; }
-  .hero-title { gap: 6px; min-width: 0; }
+  .hero-head h1 { min-width: 0; }
   .hero h1 { font-size: clamp(20px, calc((100vw - 130px) / 10.2), 30px); }
   .hero .lead { line-height: 1.7; }
   .hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 2px; }

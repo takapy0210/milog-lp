@@ -247,9 +247,9 @@ test("スマホ幅では縦を詰める: 手順と機能は横並びの行、ロ
 
 test("ヒーロー: スマホ幅では生きものを小さくして見出しの左に置き、スマホの絵をファーストビューに入れる", () => {
   const html = read("index.html");
-  const head = html.match(/<div class="hero-head">[\s\S]*?<h1>[\s\S]*?<\/h1>\s*<\/div>\s*<\/div>/)?.[0] ?? "";
-  assert.match(head, /^<div class="hero-head">\s*<svg class="mascot"/, "生きものが先(左)");
-  assert.match(head, /<div class="hero-title">\s*<p class="eyebrow">[^<]+<\/p>\s*<h1>/, "見出しは右の列");
+  const head = html.match(/<div class="hero-head">[\s\S]*?<\/h1>\s*<\/div>/)?.[0] ?? "";
+  assert.match(head, /^<div class="hero-head">\s*<svg class="mascot"[\s\S]*<\/svg>\s*<h1>/, "生きものが左、見出しが右");
+  assert.doesNotMatch(head, /class="eyebrow"/, "ヒーローには小見出しを置かない");
   const css = read("styles.css");
   const mobile = css.slice(css.indexOf("@media (max-width: 719px)"), css.indexOf("@media (min-width: 720px)"));
   assert.match(mobile, /\.hero-head \{[^}]*display: flex;/);
