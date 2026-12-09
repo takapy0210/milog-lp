@@ -175,6 +175,34 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 .closing > .wrap { justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); border-radius: 40px; padding: 48px 24px 56px; }
 .closing .mascot { --eye: var(--surface); }
 
+/* スマホ幅では縦を詰める */
+@media (max-width: 719px) {
+  .section { padding-block: 40px; }
+  .section > .wrap { gap: 20px; }
+  .hero { padding-top: 32px; }
+  .hero > .wrap { gap: 24px; }
+  .hero-copy { gap: 14px; }
+  .mascot { width: 104px; }
+  /* スマホの絵は上のほうだけ見せて、下はぼかして切る */
+  .phone { width: min(100%, 264px); }
+  .phone-screen { margin-bottom: -84%; -webkit-mask-image: linear-gradient(to bottom, black 46%, transparent 62%); mask-image: linear-gradient(to bottom, black 46%, transparent 62%); }
+  .phone-fab { display: none; }
+  .blob-a { top: 6%; }
+  .blob-b { bottom: 30%; }
+  /* 番号やアイコンを左に置いた行にする */
+  .rows { gap: 10px; }
+  .rows > .card { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px; padding: 16px; border-radius: var(--r-md); }
+  .rows > .card > :first-child { grid-row: span 2; }
+  .rows > .card p { font-size: 14px; line-height: 1.6; }
+  /* ログの例は横に送る */
+  .scroller { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 4px 20px 12px; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .scroller > * { flex: 0 0 76%; min-width: 0; scroll-snap-align: start; }
+  .theme-row { margin-top: -4px; }
+  .closing > .wrap { padding: 32px 20px 36px; border-radius: var(--r-lg); gap: 16px; }
+  .site-footer { padding-block: 24px 32px; }
+}
+
 @media (min-width: 720px) {
   .hero > .wrap { grid-template-columns: 1.15fr 0.85fr; }
   .section { padding-block: 88px; }
@@ -195,5 +223,8 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
     .section:not(.hero) > .wrap > :first-child, .grid > *, .theme-row { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     .grid.cols-3 > :nth-child(3n + 2) { animation-range: entry 12% entry 67%; }
     .grid.cols-3 > :nth-child(3n) { animation-range: entry 24% entry 79%; }
+  }
+  @media (max-width: 719px) {
+    .scroller > * { animation: none; }
   }
 }

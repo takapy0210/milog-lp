@@ -228,3 +228,19 @@ test("styles.css: 締めのパネルは、ライトが白・ダークが黒(カ�
   assert.match(css, /\.closing \.mascot \{[^}]*--eye: var\(--surface\);/, "目はパネルの色で抜く");
   assert.doesNotMatch(css, /--closing-bg|--rec-on-pastel/, "使わなくなった変数を残さない");
 });
+
+test("スマホ幅では縦を詰める: 手順と機能は横並びの行、ログの例は横に送る列", () => {
+  const html = read("index.html");
+  assert.match(html, /<ol class="grid cols-3 steps rows">/);
+  assert.match(html, /<ul class="grid cols-3 rows">/);
+  assert.match(html, /<ul class="grid cols-3 scroller">/);
+  const css = read("styles.css");
+  const at = css.indexOf("@media (max-width: 719px)");
+  assert.ok(at > 0);
+  const mobile = css.slice(at, css.indexOf("@media (min-width: 720px)"));
+  assert.match(mobile, /\.rows > \.card \{[^}]*grid-template-columns: auto 1fr;/);
+  assert.match(mobile, /\.scroller \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
+  assert.match(mobile, /\.scroller > \* \{[^}]*scroll-snap-align: start;/);
+  // 横に送る列の中身は、縦スクロールの演出で隠さない
+  assert.match(css.slice(css.indexOf("@supports (animation-timeline: view())")), /@media \(max-width: 719px\) \{\s*\.scroller > \* \{ animation: none; \}/);
+});
