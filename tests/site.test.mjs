@@ -16,11 +16,15 @@ for (const page of pages) {
     assert.match(html, /^<!DOCTYPE html>\s*<html lang="ja">/);
     assert.match(html, /<meta charset="UTF-8">/);
     assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
-    assert.match(html, /<title>[^<]*Milog[^<]*<\/title>/);
+    assert.match(html, /<title>[^<]*milog[^<]*<\/title>/);
     assert.match(html, /<meta name="description" content="[^"]{20,}">/);
     assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
     assert.match(html, /<script src="\.\/site\.js" defer><\/script>/);
     assert.match(html, /<main[\s>]/);
+  });
+
+  test(`${page}: アプリ名は小文字の milog で書く(ホーム画面の表示名とロゴに合わせる)`, () => {
+    assert.doesNotMatch(read(page), /Milog/);
   });
 
   test(`${page}: ヘッダーとフッターから 3 ページへ行ける`, () => {
@@ -179,7 +183,7 @@ test("小さい表示(ヘッダーとファビコン)は、m とシークバー�
   assert.ok(x <= 259 - 45 && x + width >= 774 + 45 && y <= 205 - 45, "図がはみ出さない");
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /<a class="brand" href="\.\/"><img src="\.\/assets\/mark\.svg" alt="" width="32" height="32">Milog<\/a>/, page);
+    assert.match(html, /<a class="brand" href="\.\/"><img src="\.\/assets\/mark\.svg" alt="" width="32" height="32">milog<\/a>/, page);
     assert.match(html, /<link rel="icon" href="\.\/assets\/mark\.svg" type="image\/svg\+xml">/, page);
     assert.match(html, /<link rel="apple-touch-icon" href="\.\/assets\/icon-180\.png">/, `${page}: ホーム画面用はアプリアイコンのまま`);
   }
