@@ -1,6 +1,6 @@
 # milog-lp
 
-Milog（数秒の動画で残すライフログアプリ）の紹介サイト。GitHub Pages で配信する。
+milog（数秒の動画で残すライフログアプリ）の紹介サイト。GitHub Pages で配信する。
 
 - 紹介: https://takapy0210.github.io/milog-lp/
 - サポート: https://takapy0210.github.io/milog-lp/support.html

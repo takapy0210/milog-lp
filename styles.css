@@ -1,4 +1,4 @@
-/* Milog LP 共通スタイル。色はアプリのトークン(tokens.ts)を写した変数だけを使う */
+/* milog LP 共通スタイル。色はアプリのトークン(tokens.ts)を写した変数だけを使う */
 :root {
   --bg: #F6F6F7;
   --surface: #FFFFFF;
