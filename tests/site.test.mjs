@@ -162,3 +162,25 @@ test("ロゴは決定したアプリアイコン(生きものの m と ilog、�
   assert.deepEqual(size("icon-180.png"), [180, 180]);
   assert.deepEqual(size("og.png"), [1200, 630]);
 });
+
+test("小さい表示(ヘッダーとファビコン)は、m とシークバーだけを大きく切り出したマークを使う", () => {
+  const shapes = (svg) => svg.match(/<(?:path|circle)[^>]*\/>/g) ?? [];
+  const icon = shapes(readFileSync(join(root, "assets", "icon.svg"), "utf8"));
+  const markSvg = readFileSync(join(root, "assets", "mark.svg"), "utf8");
+  const mark = shapes(markSvg);
+  // アイコンの図形をそのまま使う(座標を写し間違えない)。外すのは ilog の字だけ
+  assert.equal(mark.length, icon.length - 1);
+  for (const shape of mark) assert.ok(icon.includes(shape), shape);
+  assert.ok(mark.some((shape) => shape.includes('r="27" fill="#C93A3A"')), "シークバーの赤い点");
+  assert.doesNotMatch(markSvg, /<text|<image|href=|<style|font-family/);
+  const [x, y, width, height] = markSvg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  assert.equal(width, height, "正方形");
+  assert.ok(width < 700, "アイコン(1024)より大きく切り出す");
+  assert.ok(x <= 259 - 45 && x + width >= 774 + 45 && y <= 205 - 45, "図がはみ出さない");
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /<a class="brand" href="\.\/"><img src="\.\/assets\/mark\.svg" alt="" width="32" height="32">Milog<\/a>/, page);
+    assert.match(html, /<link rel="icon" href="\.\/assets\/mark\.svg" type="image\/svg\+xml">/, page);
+    assert.match(html, /<link rel="apple-touch-icon" href="\.\/assets\/icon-180\.png">/, `${page}: ホーム画面用はアプリアイコンのまま`);
+  }
+});
