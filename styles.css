@@ -123,6 +123,7 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 
 .hero > .wrap { gap: 40px; align-items: center; }
 .hero-copy { display: grid; gap: 20px; justify-items: start; }
+.hero-head, .hero-title { display: grid; gap: 20px; justify-items: start; }
 .hero-actions { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
 .hero { overflow-x: clip; }
 .marker { background: linear-gradient(transparent 64%, var(--marker) 64% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -152,7 +153,11 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 @keyframes float { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
 .phone-screen { position: relative; aspect-ratio: 9 / 19; border-radius: 44px; border: 8px solid var(--text); background: var(--bg); padding: 14px 14px 18px; display: grid; grid-template-rows: auto auto auto 1fr; gap: 12px; text-align: left; overflow: hidden; box-shadow: var(--shadow-raised); rotate: 2deg; animation: float 7s ease-in-out infinite alternate; }
 .phone-bar { font-size: 12px; font-weight: 600; padding: 2px 8px 0; }
-.phone-title { display: flex; align-items: baseline; justify-content: space-between; padding-inline: 4px; }
+.phone-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 4px; }
+.members { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.avatars { display: flex; }
+.avatars > span { width: 18px; height: 18px; border-radius: var(--r-full); box-shadow: 0 0 0 2px var(--bg); }
+.avatars > span + span { margin-left: -6px; }
 .phone-title strong { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
 .phone-chips { flex-wrap: nowrap; overflow: hidden; min-height: 28px; }
 .phone-chips .chip { height: 28px; font-size: 12px; padding: 0 10px; }
@@ -183,6 +188,14 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
   .hero > .wrap { gap: 24px; }
   .hero-copy { gap: 14px; }
   .mascot { width: 104px; }
+  /* 生きものは小さくして見出しの左に置き、スマホの絵をファーストビューに入れる */
+  .hero-head { display: flex; align-items: center; gap: 14px; }
+  .hero-head .mascot { width: 76px; flex: none; }
+  .hero-title { gap: 6px; min-width: 0; }
+  .hero h1 { font-size: clamp(20px, calc((100vw - 130px) / 10.2), 30px); }
+  .hero .lead { line-height: 1.7; }
+  .hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+  .hero-actions .button { flex: none; min-height: 44px; padding: 0 20px; font-size: 15px; }
   /* スマホの絵は上のほうだけ見せて、下はぼかして切る */
   .phone { width: min(100%, 264px); }
   .phone-screen { margin-bottom: -84%; -webkit-mask-image: linear-gradient(to bottom, black 46%, transparent 62%); mask-image: linear-gradient(to bottom, black 46%, transparent 62%); }

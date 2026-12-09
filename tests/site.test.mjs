@@ -244,3 +244,26 @@ test("スマホ幅では縦を詰める: 手順と機能は横並びの行、ロ
   // 横に送る列の中身は、縦スクロールの演出で隠さない
   assert.match(css.slice(css.indexOf("@supports (animation-timeline: view())")), /@media \(max-width: 719px\) \{\s*\.scroller > \* \{ animation: none; \}/);
 });
+
+test("ヒーロー: スマホ幅では生きものを小さくして見出しの左に置き、スマホの絵をファーストビューに入れる", () => {
+  const html = read("index.html");
+  const head = html.match(/<div class="hero-head">[\s\S]*?<h1>[\s\S]*?<\/h1>\s*<\/div>\s*<\/div>/)?.[0] ?? "";
+  assert.match(head, /^<div class="hero-head">\s*<svg class="mascot"/, "生きものが先(左)");
+  assert.match(head, /<div class="hero-title">\s*<p class="eyebrow">[^<]+<\/p>\s*<h1>/, "見出しは右の列");
+  const css = read("styles.css");
+  const mobile = css.slice(css.indexOf("@media (max-width: 719px)"), css.indexOf("@media (min-width: 720px)"));
+  assert.match(mobile, /\.hero-head \{[^}]*display: flex;/);
+  assert.match(mobile, /\.hero-head \.mascot \{[^}]*width: 76px;/);
+});
+
+test("index.html: 訴求(自動のタグ付け・場面だけ振り返る・パートナーや友達と共有)を伝える", () => {
+  const html = read("index.html");
+  const lead = html.match(/<p class="lead">([^<]+)<\/p>/)?.[1] ?? "";
+  for (const phrase of ["自動でタグ", "場面だけ", "パートナーや友達", "共有"]) {
+    assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
+  }
+  const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
+  for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "4 人まで"]) {
+    assert.ok(share.includes(phrase), `共有の節に「${phrase}」`);
+  }
+});
