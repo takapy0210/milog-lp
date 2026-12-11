@@ -268,7 +268,7 @@ test("index.html: 訴求(大切な誰かの動く瞬間を 10 秒で・AI のタ
   assert.equal(h1, "大切な誰かの動く瞬間を、10 秒で残す。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
   // 撮る相手(子ども・パートナー・ペット・行事の友だち)と、撮る → AI → 探す → 共有
-  for (const phrase of ["子ども", "パートナー", "ペット", "文化祭", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード"]) {
+  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード"]) {
     assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
   }
   const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
