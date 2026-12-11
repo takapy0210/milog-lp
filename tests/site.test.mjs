@@ -260,15 +260,15 @@ test("ヒーロー: スマホ幅では生きものを小さくして見出しの
   assert.match(mobile, /\.hero-head \.mascot \{[^}]*width: 76px;/);
 });
 
-test("index.html: 訴求(大切な誰かの動く瞬間を 10 秒で・AI のタグ・ことばで探す・招待コードで共有)を伝える", () => {
+test("index.html: 訴求(数秒の動画がみんなで探せる思い出に・AI のタグ・ことばで探す・招待コードで共有・リール)を伝える", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
   const text = (s) => s.replace(/<[^>]+>/g, "");
-  assert.match(html, /<title>milog \| 大切な誰かの「動く瞬間」を10秒で残す<\/title>/);
+  assert.match(html, /<title>milog \| 数秒の動画が、みんなで探せる思い出になる<\/title>/);
   const h1 = text(html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "");
-  assert.equal(h1, "大切な誰かの動く瞬間を、10 秒で残す。");
+  assert.equal(h1, "数秒の動画が、みんなで探せる思い出になる。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
   // 撮る相手(子ども・パートナー・ペット・行事の友だち)と、撮る → AI → 探す → 共有
-  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード"]) {
+  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード", "リール"]) {
     assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
   }
   const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";

@@ -1,6 +1,6 @@
 # milog-lp
 
-milog（大切な誰かの動く瞬間を10秒で残す動画ログアプリ）の紹介サイト。GitHub Pages で配信する。
+milog（数秒の動画を、みんなで探せる思い出にする動画ログアプリ）の紹介サイト。GitHub Pages で配信する。
 
 - 紹介: https://takapy0210.github.io/milog-lp/
 - サポート: https://takapy0210.github.io/milog-lp/support.html
