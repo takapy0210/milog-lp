@@ -282,10 +282,12 @@ test("index.html: 日本語は文節で折り返す(Safari でも効く <wbr> �
   const html = read("index.html");
   const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0];
   assert.ok(main, "main に phrases を付ける");
-  // 折り返しうる長さ(10 文字以上)の見出し・文は、文節の切れ目を持つ
+  // 折り返しうる長さ(10 文字以上)の見出し・文は、文節の切れ目を持つ。
+  // 行を <br> で決めて各行を nowrap にしたもの(トップの見出し)は折り返さないので、そのままでよい
   for (const m of main.matchAll(/<(h1|h2|h3|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
     const text = m[2].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
-    if (text.length >= 10) assert.match(m[2], /<wbr>/, `<${m[1]}> ${text}`);
+    const fixedLines = /^<span class="nw">[\s\S]*<\/span>$/.test(m[2]) && m[2].split("<br>").every((l) => l.startsWith('<span class="nw">'));
+    if (text.length >= 10 && !fixedLines) assert.match(m[2], /<wbr>/, `<${m[1]}> ${text}`);
   }
   const css = read("styles.css");
   assert.match(css, /\.phrases :is\(h1, h2, h3, p, figcaption\) \{ word-break: keep-all; \}/);
