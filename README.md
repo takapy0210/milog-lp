@@ -1,6 +1,6 @@
 # milog-lp
 
-milog（数秒の動画で残すライフログアプリ）の紹介サイト。GitHub Pages で配信する。
+milog（大切な誰かの動く瞬間を10秒で残す動画ログアプリ）の紹介サイト。GitHub Pages で配信する。
 
 - 紹介: https://takapy0210.github.io/milog-lp/
 - サポート: https://takapy0210.github.io/milog-lp/support.html
@@ -26,7 +26,7 @@ milog（数秒の動画で残すライフログアプリ）の紹介サイト。
 | 問い合わせフォームの URL を入れる | `site.js` の `contactFormUrl`（Google フォームの https の URL。全ページに反映される） |
 | 文言を直す | 各 HTML を直接 |
 | 色や余白を直す | `styles.css` の先頭の変数（アプリの `tokens.ts` と合わせる） |
-| ロゴ（アプリアイコン）を差し替える | `assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`dev/icon.html` を 180px で `icon-180.png`、`dev/og.html` を 1200×630 で `og.png` |
+| ロゴ（アプリアイコン）を差し替える | `assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`dev/icon.html` を 180px で `icon-180.png`、`dev/og.html` を 1200×630 で `og.png`（ダークモードの Mac では、Chrome に `--blink-settings=preferredColorScheme=1` を付けてライトで撮る） |
 | キャッチコピーを変える | `index.html` の `<title>`・description・og・見出しと、`dev/og.html`（`og.png` も作り直す） |
 | App Store で公開したら | 2 か所の `<span class="button is-disabled" aria-disabled="true">近日公開</span>` を、ストアへのリンクに置き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
 

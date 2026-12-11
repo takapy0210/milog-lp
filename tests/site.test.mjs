@@ -67,8 +67,8 @@ for (const page of pages) {
 }
 
 test("index.html: 未実装の機能を告知しない", () => {
-  const html = read("index.html");
-  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Vlog", "vlog", "¥"]) {
+  const html = read("index.html").replaceAll("&nbsp;", " ");
+  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "12 人", "12人"]) {
     assert.ok(!html.includes(word), `「${word}」は載せない`);
   }
 });
@@ -260,14 +260,20 @@ test("ヒーロー: スマホ幅では生きものを小さくして見出しの
   assert.match(mobile, /\.hero-head \.mascot \{[^}]*width: 76px;/);
 });
 
-test("index.html: 訴求(自動のタグ付け・場面だけ振り返る・パートナーや友達と共有)を伝える", () => {
+test("index.html: 訴求(大切な誰かの動く瞬間を 10 秒で・AI のタグ・ことばで探す・招待コードで共有)を伝える", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
-  const lead = (html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
-  for (const phrase of ["自動でタグ", "場面だけ", "パートナーや友達", "共有"]) {
+  const text = (s) => s.replace(/<[^>]+>/g, "");
+  assert.match(html, /<title>milog \| 大切な誰かの「動く瞬間」を10秒で残す<\/title>/);
+  const h1 = text(html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "");
+  assert.equal(h1, "大切な誰かの動く瞬間を、10 秒で残す。");
+  const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  // 撮る相手(子ども・パートナー・ペット・行事の友だち)と、撮る → AI → 探す → 共有
+  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード"]) {
     assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
   }
   const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
-  for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "4 人まで"]) {
+  // ログのリールは実装どおり「直近 7 日・送った順」。人数はオーナーを含めて 4 人
+  for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "直近 7 日", "送った順", "作った人を含めて 4 人まで"]) {
     assert.ok(share.includes(phrase), `共有の節に「${phrase}」`);
   }
 });
