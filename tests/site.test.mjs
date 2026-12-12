@@ -377,3 +377,18 @@ test("privacy.html: フィルムは削除するとサーバーからも消える
   const html = read("privacy.html");
   assert.ok(html.includes("フィルムは、削除するとサーバーからも消えます。"));
 });
+
+test("privacy.html・support.html: アプリからアカウントを削除できること・消えるもの・残るものを書いている", () => {
+  const privacy = read("privacy.html");
+  for (const phrase of ["「アカウントを削除」", "削除は元に戻せません", "ほかのメンバーのログに送った動画も、そのログから消えます", "名前やメールアドレスと結びつかない記録", "最大 7 日間"]) {
+    assert.ok(privacy.includes(phrase), `privacy.html に「${phrase}」が無い`);
+  }
+  assert.ok(!privacy.includes("アカウントと全データの消去を希望する場合"), "アカウントの削除はアプリからできる");
+  const support = read("support.html");
+  assert.ok(support.includes("いちばん下の「アカウントを削除」から削除できます"));
+});
+
+test("privacy.html・support.html: 登録の接続元はハッシュで24時間だけ・1日50本の上限", () => {
+  assert.ok(read("privacy.html").includes("鍵付きのハッシュ）に変えて 24 時間だけ保存"));
+  assert.ok(read("support.html").includes("1人1日50本まで"));
+});
