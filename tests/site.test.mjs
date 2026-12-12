@@ -87,7 +87,7 @@ test("事実より軽い言い回し・守れない約束を書かない", () =>
 
 test("privacy.html: 削除しても残ること・保存している項目・共有の範囲を書いている", () => {
   const html = read("privacy.html");
-  for (const phrase of ["サーバーに残ります", "開始日", "判定", "ほかのログの名前", "自分の端末に保存", "メンバーを外す機能はありません", "アプリを使った日"]) {
+  for (const phrase of ["サーバーに残ります", "開始日", "判定", "ほかのログの名前", "自分の端末に保存", "メンバーを外すこと", "招待コードを作り直す", "抜けた人・外された人", "アプリを使った日"]) {
     assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
   }
 });
@@ -308,4 +308,12 @@ test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
   assert.deepEqual(order, ["hero", "logs", "how", "share", "features", "closing"]);
+});
+
+test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
+  const html = read("support.html");
+  for (const phrase of ["「メンバー」を開いて", "招待コードを作り直す", "ログから抜けたい。", "ログから抜ける"]) {
+    assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
+  }
+  assert.ok(!html.includes("外す機能はありません"), "実装済みの機能を「無い」と書かない");
 });
