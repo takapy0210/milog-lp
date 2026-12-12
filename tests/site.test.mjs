@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = ["index.html", "support.html", "privacy.html"];
+const pages = ["index.html", "support.html", "privacy.html", "terms.html"];
 const read = (name) => readFileSync(join(root, name), "utf8");
 const BASE = "https://takapy0210.github.io/milog-lp/";
 
@@ -27,7 +27,7 @@ for (const page of pages) {
     assert.doesNotMatch(read(page), /Milog/);
   });
 
-  test(`${page}: ヘッダーとフッターから 3 ページへ行ける`, () => {
+  test(`${page}: ヘッダーとフッターから各ページへ行ける`, () => {
     const html = read(page);
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
@@ -35,6 +35,7 @@ for (const page of pages) {
     assert.match(header, /href="\.\/support\.html"/);
     assert.match(footer, /href="\.\/support\.html"/);
     assert.match(footer, /href="\.\/privacy\.html"/);
+    assert.match(footer, /href="\.\/terms\.html"/);
   });
 
   test(`${page}: 手元の参照先がすべて在り、ルート相対を使わない`, () => {
@@ -68,7 +69,7 @@ for (const page of pages) {
 
 test("index.html: 未実装の機能を告知しない", () => {
   const html = read("index.html").replaceAll("&nbsp;", " ");
-  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "12 人", "12人"]) {
+  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "リール", "今週"]) {
     assert.ok(!html.includes(word), `「${word}」は載せない`);
   }
 });
@@ -264,7 +265,7 @@ test("ヒーロー: スマホ幅では生きものを小さくして見出しの
   assert.match(mobile, /\.hero-head \.mascot \{[^}]*width: 76px;/);
 });
 
-test("index.html: 訴求(数秒の動画がみんなで探せる思い出に・AI のタグ・ことばで探す・招待コードで共有・リール)を伝える", () => {
+test("index.html: 訴求(数秒の動画がみんなで探せる思い出に・AI のタグ・ことばで探す・招待コードで共有・フィルム)を伝える", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
   const text = (s) => s.replace(/<[^>]+>/g, "");
   assert.match(html, /<title>milog \| 数秒の動画が、みんなで探せる思い出になる<\/title>/);
@@ -272,12 +273,12 @@ test("index.html: 訴求(数秒の動画がみんなで探せる思い出に・A
   assert.equal(h1, "数秒の動画が、みんなで探せる思い出になる。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
   // 撮る相手(子ども・パートナー・ペット・行事の友だち)と、撮る → AI → 探す → 共有
-  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード", "リール"]) {
+  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード", "フィルム"]) {
     assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
   }
   const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
-  // ログのリールは実装どおり「直近 7 日・送った順」。人数はオーナーを含めて 4 人
-  for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "直近 7 日", "送った順", "作った人を含めて 4 人まで"]) {
+  // ログのフィルムは実装どおり「直近 7 日・撮った順」。人数はオーナーを含めて 12 人(milog #52)
+  for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "直近 7 日", "撮った順", "作った人を含めて 12 人まで"]) {
     assert.ok(share.includes(phrase), `共有の節に「${phrase}」`);
   }
 });
@@ -316,4 +317,46 @@ test("support.html: メンバーを外す・招待コードの作り直し・ロ
     assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
   }
   assert.ok(!html.includes("外す機能はありません"), "実装済みの機能を「無い」と書かない");
+});
+
+test("index.html: できることに、直近1週間のフィルムと期間を選んだフィルム(milog #56)がある", () => {
+  const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
+  const features = html.match(/<section class="section" id="features">[\s\S]*?<\/section>/)?.[0] ?? "";
+  for (const phrase of ["直近1週間のフィルム", "期間を選んで", "撮った順"]) {
+    assert.ok(features.includes(phrase), `できることに「${phrase}」`);
+  }
+  assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
+});
+
+test("terms.html: 年齢・料金・権利・共有・禁止事項・免責・変更・準拠法の条がある", () => {
+  const html = read("terms.html").replaceAll("&nbsp;", " ");
+  for (const phrase of [
+    "13 歳以上", "保護者の同意", // 使える人(milog #61 で決定)
+    "無料", // 料金(Plus を出すときに差し替える)
+    "権利は、撮影した人", "ログのメンバー", "写っている人",
+    "禁止事項", "故意または重大な過失", "通常生じる損害",
+    "効力が生じる日", "日本の法律", "./privacy.html", "./support.html",
+  ]) {
+    assert.ok(html.includes(phrase), `「${phrase}」が無い`);
+  }
+  assert.match(html, /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
+  assert.match(html, /<h1>利用規約<\/h1>/);
+});
+
+test("privacy.html: 年齢・AI の学習・撮った時刻・フィルム・利用規約へのリンク", () => {
+  const html = read("privacy.html").replaceAll("&nbsp;", " ");
+  for (const phrase of [
+    "13 歳以上", "保護者の同意", "学習に使いません", "24 時間", "90 日",
+    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・作った人）", "端末の中で1本につなぎます", "./terms.html",
+  ]) {
+    assert.ok(html.includes(phrase), `「${phrase}」が無い`);
+  }
+  assert.ok(!html.includes("お子さまご本人が登録して使うことは想定していません。"), "13 歳以上は本人が使える(milog #61)");
+});
+
+test("support.html: 期間を選んだフィルム・フィルムの保存・使える年齢のよくある質問", () => {
+  const html = read("support.html");
+  for (const phrase of ["運動会や修学旅行の動画を、まとめて見返したい。", "フィルムを1本の動画として保存したい。", "何歳から使えますか。", "13 歳以上"]) {
+    assert.ok(html.includes(phrase), `「${phrase}」が無い`);
+  }
 });

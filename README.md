@@ -5,6 +5,7 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 - 紹介: https://takapy0210.github.io/milog-lp/
 - サポート: https://takapy0210.github.io/milog-lp/support.html
 - プライバシーポリシー: https://takapy0210.github.io/milog-lp/privacy.html
+- 利用規約: https://takapy0210.github.io/milog-lp/terms.html（アプリの設定画面とはじめる画面からリンクしている。URL はアプリの `apps/mobile/src/lib/siteLinks.ts`）
 
 ビルドは無い。`main` に push するとそのまま公開される。
 
@@ -30,13 +31,22 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 | キャッチコピーを変える | `index.html` の `<title>`・description・og・見出しと、`dev/og.html`（`og.png` も作り直す） |
 | App Store で公開したら | 2 か所の `<span class="button is-disabled" aria-disabled="true">近日公開</span>` を、ストアへのリンクに置き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
 
-ヘッダーとフッターは 3 ページに同じ HTML を書いている。直すときは 3 つとも直す。
+ヘッダーとフッターは 4 ページに同じ HTML を書いている。直すときは 4 つとも直す。
+
+## 有料の機能（milog Plus）を出すとき
+
+初期リリースでは有料の機能を出さないので、特定商取引法にもとづく表記は置いていない（表示の義務は、通信販売で有料のものを売るときにかかる）。出すときは次を同じ PR で直す。
+
+- `tokushoho.html` を足す（販売事業者、価格、支払いの時期と方法、提供の時期、解約、返金）。個人の住所と電話は「請求があれば遅滞なく開示します」と書けば省ける。全ページのフッターと `tests/site.test.mjs` の `pages` にも足す。
+- `terms.html` の「4. 料金」を、自動更新のサブスクの条件（更新・解約・返金は Apple の手続き）に差し替え、改定日を書く。
+- アプリは `siteLinks.ts` に `tokushoho` を足し、設定画面とペイウォールに並べる。
 
 ## App Store に申請する前に
 
 - **問い合わせフォームの URL を入れる**。引き継ぎ・データの消去・プライバシーポリシーの問い合わせ先は、すべてこのフォームに頼っている。空のままでは連絡手段が無い。
 - 入れる URL は回答用のもの（`https://forms.gle/…` か `https://docs.google.com/forms/d/…/viewform`）。編集用（`…/edit`）は通らない。
-- アプリの機能や、扱うデータ（集める情報・保存先・共有の範囲・削除）を変えたら、`privacy.html` と `support.html` も直す。
+- アプリの機能や、扱うデータ（集める情報・保存先・共有の範囲・削除）を変えたら、`privacy.html` と `support.html` も直す。利用の条件（使える年齢・料金・禁止事項など）を変えたら `terms.html` も直す。
+- 使える年齢は 13 歳以上（18 歳未満は保護者の同意。milog #61 で決定）。App Store Connect の年齢区分の質問票には事実どおり答え、出た区分が 13+ より低ければ 13+ に上げる。
 
 ## 決まり
 
