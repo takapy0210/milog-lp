@@ -360,3 +360,20 @@ test("support.html: 期間を選んだフィルム・フィルムの保存・使
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
 });
+
+test("terms.html: privacy・support と食い違わない(メールアドレス・保存先・使い道・効かない約束)", () => {
+  const html = read("terms.html");
+  // メールアドレスは任意で引き継ぎに使う(privacy 1・support)。端末にあるのはログインのための情報だけ(privacy 3)
+  assert.ok(!html.includes("メールアドレスとパスワードは使いません"));
+  assert.ok(!html.includes("アカウントの情報は、使っている端末に保存されます"));
+  assert.ok(html.includes("ログインのための情報は、使っている端末に保存されます"));
+  // 9 条(違反の確認)と privacy 2(問い合わせ・不具合の調査)の使い道を含める
+  for (const phrase of ["不具合の調査", "問い合わせへの対応", "違反の確認"]) assert.ok(html.includes(phrase), phrase);
+  // 規約でみなしても保護者の同意にはならない(民法 5 条)
+  assert.ok(!html.includes("保護者の同意を得ているものとして扱います"));
+});
+
+test("privacy.html: フィルムは削除するとサーバーからも消える(物理削除)", () => {
+  const html = read("privacy.html");
+  assert.ok(html.includes("フィルムは、削除するとサーバーからも消えます。"));
+});
