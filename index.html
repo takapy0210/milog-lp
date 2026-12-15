@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>milog | 私が知らない、私たちの思い出。</title>
-<meta name="description" content="同じ時間を過ごしていても、見ている景色は少しずつ違う。家族や友だちがそれぞれ撮った 10 秒の動画が一本のフィルムになり、AI が自動で整理するから見返したい瞬間もことばで探せる、動画ログアプリ milog の紹介です。">
+<meta name="description" content="同じ時間を過ごしていても、見ている景色は少しずつ違う。家族や友だちがそれぞれ撮った 10 秒の動画が 1 本のフィルムになり、AI が自動で整理するから見返したい瞬間も言葉で探せる、動画ログアプリ milog の紹介です。">
 <meta name="theme-color" content="#F6F6F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://takapy0210.github.io/milog-lp/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="milog | 私が知らない、私たちの思い出。">
-<meta property="og:description" content="家族や友だちがそれぞれ撮った 10 秒の動画が、一本のフィルムに。AI が自動で整理するから、見返したい瞬間もことばで探せます。">
+<meta property="og:description" content="家族や友だちがそれぞれ撮った 10 秒の動画が、1 本のフィルムに。AI が自動で整理するから、見返したい瞬間も言葉で探せます。">
 <meta property="og:url" content="https://takapy0210.github.io/milog-lp/">
 <meta property="og:image" content="https://takapy0210.github.io/milog-lp/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,6 +27,9 @@
   </div>
 </header>
 <main class="phrases">
+  <input class="scene-input" type="radio" name="scene" id="scene-family" checked>
+  <input class="scene-input" type="radio" name="scene" id="scene-festival">
+  <input class="scene-input" type="radio" name="scene" id="scene-wedding">
   <section class="section hero">
     <div class="wrap">
       <div class="hero-copy">
@@ -43,45 +46,102 @@
           </svg>
           <h1><span class="nw">私が知らない、</span><br><span class="nw"><span class="marker">私たちの思い出</span>。</span></h1>
         </div>
-        <p class="lead">同じ<wbr>時間を<wbr>過ごしていても、<wbr>見ている<wbr>景色は<wbr>少しずつ<wbr>違う。<wbr>家族や<wbr>友だちが<wbr>それぞれ<wbr>撮った<wbr>10&nbsp;秒の<wbr>動画が、<wbr>一本の<wbr>フィルムに。<wbr>AI&nbsp;が<wbr>自動で<wbr>整理するから、<wbr>見返したい<wbr>瞬間も<wbr>ことばで<wbr>探せます。</p>
+        <p class="lead">同じ<wbr>時間を<wbr>過ごしていても、<wbr>見ている<wbr>景色は<wbr>少しずつ<wbr>違う。<wbr>家族や<wbr>友だちが<wbr>それぞれ<wbr>撮った<wbr>10&nbsp;秒の<wbr>動画が、<wbr>1&nbsp;本の<wbr>フィルムに。<wbr>AI&nbsp;が<wbr>自動で<wbr>整理するから、<wbr>見返したい<wbr>瞬間も<wbr>言葉で<wbr>探せます。</p>
         <div class="hero-actions">
           <a class="button" href="https://testflight.apple.com/join/fN7dG1wP" target="_blank" rel="noopener">iPhone で無料で試す</a>
           <p class="small"><a href="#install">インストール方法</a></p>
         </div>
       </div>
-      <figure class="phone" aria-label="milog のログの画面のイメージ">
-        <span class="blob blob-a tone-sky" aria-hidden="true"></span><span class="blob blob-b tone-pink" aria-hidden="true"></span><span class="blob blob-c tone-orange" aria-hidden="true"></span>
-        <div class="phone-screen">
-          <div class="phone-bar"><span>9:41</span></div>
-          <div class="phone-nav"><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><strong>こども</strong><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></span></div>
-          <div class="phone-filter"><span class="avatars"><span class="tone-blue">aya</span><span class="tone-orange">ken</span><span class="tone-green">mio</span></span><span class="phone-shared">3&nbsp;人で共有</span><span class="phone-sep"></span><span class="tag"># ごはん <span>7</span></span><span class="tag"># 公園 <span>6</span></span></div>
-          <div class="phone-player">
-            <span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span></span>
-            <span class="player-pill">この1週間</span>
-            <span class="player-seek"><span class="player-dot"></span></span>
-            <span class="player-count">3/11</span>
+      <div class="scenes">
+        <figure class="phone family scene-only" aria-label="子どもの動画を家族で共有する画面">
+          <span class="blob blob-a tone-sky" aria-hidden="true"></span><span class="blob blob-b tone-pink" aria-hidden="true"></span><span class="blob blob-c tone-orange" aria-hidden="true"></span>
+          <div class="phone-screen">
+            <div class="phone-bar"><span>9:41</span></div>
+            <div class="phone-nav"><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><strong>こども</strong><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></span></div>
+            <div class="phone-filter"><span class="avatars"><span class="tone-blue">aya</span><span class="tone-orange">ken</span><span class="tone-green">mio</span></span><span class="phone-shared">3&nbsp;人で共有</span><span class="phone-sep"></span><span class="tag"># ごはん <span>7</span></span><span class="tag"># 公園 <span>6</span></span></div>
+            <div class="phone-player">
+              <span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span></span>
+              <span class="player-pill">この1週間</span>
+              <span class="player-seek"><span class="player-dot"></span></span>
+              <span class="player-count" aria-hidden="true">1/3</span>
+            </div>
+            <span class="phone-week">2026.12.14〜2026.12.20</span>
+            <div class="phone-grid">
+              <span class="thumb shot1 tone-blue"><span class="thumb-day">Day 489</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot2 tone-pink"><span class="thumb-day">Day 488</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot3 tone-green"><span class="thumb-day">Day 488</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot4 tone-orange"><span class="thumb-day">Day 487</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot5 tone-sky"><span class="thumb-day">Day 487</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot6 tone-purple"><span class="thumb-day">Day 486</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot7 tone-green"><span class="thumb-day">Day 486</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot8 tone-orange"><span class="thumb-day">Day 485</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot9 tone-blue"><span class="thumb-day">Day 485</span><span class="thumb-who tone-blue">aya</span></span>
+            </div>
+            <div class="phone-dock"><span class="phone-film"><span class="film-stack"><span class="tone-blue"></span><span class="tone-pink"></span><span class="tone-green"></span></span><span class="film-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span></span><span class="phone-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg></span></div>
           </div>
-          <span class="phone-week">2026.12.14〜2026.12.20</span>
-          <div class="phone-grid">
-            <span class="thumb tone-blue"><span class="thumb-day">Day 489</span><span class="thumb-who tone-orange">ken</span></span>
-            <span class="thumb tone-pink"><span class="thumb-day">Day 488</span><span class="thumb-who tone-blue">aya</span></span>
-            <span class="thumb tone-green"><span class="thumb-day">Day 488</span><span class="thumb-who tone-green">mio</span></span>
-            <span class="thumb tone-orange"><span class="thumb-day">Day 487</span><span class="thumb-who tone-blue">aya</span></span>
-            <span class="thumb tone-sky"><span class="thumb-day">Day 487</span><span class="thumb-who tone-orange">ken</span></span>
-            <span class="thumb tone-purple"><span class="thumb-day">Day 486</span><span class="thumb-who tone-green">mio</span></span>
-            <span class="thumb tone-green"><span class="thumb-day">Day 486</span><span class="thumb-who tone-orange">ken</span></span>
-            <span class="thumb tone-orange"><span class="thumb-day">Day 485</span><span class="thumb-who tone-green">mio</span></span>
-            <span class="thumb tone-blue"><span class="thumb-day">Day 485</span><span class="thumb-who tone-blue">aya</span></span>
+        </figure>
+        <figure class="phone festival scene-only" aria-label="学園祭で撮った動画をみんなで共有する画面">
+          <span class="blob blob-a tone-sky" aria-hidden="true"></span><span class="blob blob-b tone-pink" aria-hidden="true"></span><span class="blob blob-c tone-orange" aria-hidden="true"></span>
+          <div class="phone-screen">
+            <div class="phone-bar"><span>9:41</span></div>
+            <div class="phone-nav"><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><strong>学園祭</strong><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></span></div>
+            <div class="phone-filter"><span class="avatars"><span class="tone-blue">aya</span><span class="tone-orange">ken</span><span class="tone-green">mio</span></span><span class="phone-shared">3&nbsp;人で共有</span><span class="phone-sep"></span><span class="tag"># 模擬店</span><span class="tag"># 準備</span></div>
+            <div class="phone-player">
+              <span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span></span>
+              <span class="player-pill">今日のフィルム</span>
+              <span class="player-seek"><span class="player-dot"></span></span>
+              <span class="player-count" aria-hidden="true">1/3</span>
+            </div>
+            <span class="phone-week">2026.11.03</span>
+            <div class="phone-grid">
+              <span class="thumb shot5 tone-sky"><span class="thumb-day">17:05</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot6 tone-purple"><span class="thumb-day">16:42</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot4 tone-orange"><span class="thumb-day">13:20</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot3 tone-green"><span class="thumb-day">12:18</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot2 tone-pink"><span class="thumb-day">11:45</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot1 tone-blue"><span class="thumb-day">10:02</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot7 tone-green"><span class="thumb-day">09:35</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot8 tone-orange"><span class="thumb-day">08:50</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot9 tone-blue"><span class="thumb-day">08:15</span><span class="thumb-who tone-blue">aya</span></span>
+            </div>
+            <div class="phone-dock"><span class="phone-film"><span class="film-stack"><span class="tone-blue"></span><span class="tone-pink"></span><span class="tone-green"></span></span><span class="film-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span></span><span class="phone-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg></span></div>
           </div>
-          <div class="phone-dock"><span class="phone-film"><span class="film-stack"><span class="tone-blue"></span><span class="tone-pink"></span><span class="tone-green"></span></span><span class="film-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span></span><span class="phone-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg></span></div>
-        </div>
-      </figure>
+        </figure>
+        <figure class="phone wedding scene-only" aria-label="結婚式で撮った動画をみんなで共有する画面">
+          <span class="blob blob-a tone-sky" aria-hidden="true"></span><span class="blob blob-b tone-pink" aria-hidden="true"></span><span class="blob blob-c tone-orange" aria-hidden="true"></span>
+          <div class="phone-screen">
+            <div class="phone-bar"><span>9:41</span></div>
+            <div class="phone-nav"><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><strong>結婚式</strong><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></span></div>
+            <div class="phone-filter"><span class="avatars"><span class="tone-blue">aya</span><span class="tone-orange">ken</span><span class="tone-green">mio</span></span><span class="phone-shared">3&nbsp;人で共有</span><span class="phone-sep"></span><span class="tag"># 挙式</span><span class="tag"># 披露宴</span></div>
+            <div class="phone-player">
+              <span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span></span>
+              <span class="player-pill">今日のフィルム</span>
+              <span class="player-seek"><span class="player-dot"></span></span>
+              <span class="player-count" aria-hidden="true">1/3</span>
+            </div>
+            <span class="phone-week">2026.10.24</span>
+            <div class="phone-grid">
+              <span class="thumb shot5 tone-sky"><span class="thumb-day">15:28</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot6 tone-purple"><span class="thumb-day">15:15</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot3 tone-green"><span class="thumb-day">14:10</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot4 tone-orange"><span class="thumb-day">13:40</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot1 tone-blue"><span class="thumb-day">12:20</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot2 tone-pink"><span class="thumb-day">12:18</span><span class="thumb-who tone-blue">aya</span></span>
+              <span class="thumb shot7 tone-green"><span class="thumb-day">11:30</span><span class="thumb-who tone-orange">ken</span></span>
+              <span class="thumb shot8 tone-orange"><span class="thumb-day">10:45</span><span class="thumb-who tone-green">mio</span></span>
+              <span class="thumb shot9 tone-blue"><span class="thumb-day">10:25</span><span class="thumb-who tone-blue">aya</span></span>
+            </div>
+            <div class="phone-dock"><span class="phone-film"><span class="film-stack"><span class="tone-blue"></span><span class="tone-pink"></span><span class="tone-green"></span></span><span class="film-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span></span><span class="phone-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg></span></div>
+          </div>
+        </figure>
+        <div class="scene-tabs" role="group" aria-label="画面の例を切り替える"><label for="scene-family">子育て</label><label for="scene-festival">学園祭</label><label for="scene-wedding">結婚式</label></div>
+      </div>
     </div>
   </section>
 
   <section class="section" id="logs">
     <div class="wrap">
-      <div><h2>撮りたい<wbr>相手ごとに、<wbr>ログを<wbr>つくる。</h2></div>
+      <div><h2>撮りたい<wbr>私たちごとに、<wbr>ログを<wbr>つくる。</h2></div>
       <ul class="grid cols-3 scroller">
         <li class="card tint-orange"><h3>こども</h3><p>家族みんなで、<wbr>毎日の<wbr>小さな<wbr>変化を。</p><div class="chips"><span class="chip tone-orange"># ごはん</span><span class="chip tone-orange"># 公園</span><span class="chip tone-orange"># おふろ</span></div></li>
         <li class="card tint-blue"><h3>ふたり</h3><p>ふたりの<wbr>暮らしを、<wbr>ふたりで<wbr>残す。</p><div class="chips"><span class="chip tone-blue"># 料理</span><span class="chip tone-blue"># 休日</span><span class="chip tone-blue"># 記念日</span></div></li>
@@ -90,23 +150,6 @@
         <li class="card tint-purple"><h3>サークル</h3><p>大学祭の<wbr>準備から<wbr>打ち上げまで、<wbr>みんなで。</p><div class="chips"><span class="chip tone-purple"># 練習</span><span class="chip tone-purple"># 出し物</span><span class="chip tone-purple"># 打ち上げ</span></div></li>
         <li class="card tint-sky"><h3>友だちと旅行</h3><p>旅先の<wbr>ひとこまを、<wbr>みんなの<wbr>目線で。</p><div class="chips"><span class="chip tone-sky"># 旅館</span><span class="chip tone-sky"># ごはん</span><span class="chip tone-sky"># おみやげ</span></div></li>
       </ul>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="wrap">
-      <div><h2>撮る。<wbr>あとは、<wbr>AI&nbsp;に<wbr>おまかせ。</h2></div>
-      <ol class="timeline">
-        <li class="timeline-step"><span class="step-no tone-orange">1</span><h3>その場で<wbr>10&nbsp;秒<wbr>撮る</h3><p>アプリを<wbr>開いて、<wbr>最大&nbsp;10&nbsp;秒。<wbr>撮りためた<wbr>中から<wbr>選ぶ<wbr>手間は<wbr>ありません。</p></li>
-        <li class="timeline-step"><span class="step-no tone-green">2</span><h3>AI&nbsp;が<wbr>タグ付け</h3><p>送った<wbr>動画に AI&nbsp;が<wbr>タグを<wbr>付けます。<wbr>送る前に<wbr>自分で<wbr>タグを<wbr>足すことも、<wbr>あとから<wbr>直すことも<wbr>できます。</p></li>
-        <li class="timeline-step"><span class="step-no tone-blue">3</span><h3>ことばで<wbr>探す</h3><p><span class="nw">「ごはん」「公園」の</span><wbr>ような<wbr>タグや<wbr>ことばで<wbr>探せます。</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="share">
-    <div class="wrap">
-      <div><h2>ログは<wbr>みんなで<wbr>共有も。</h2></div>
       <ul class="grid cols-2 rows">
         <li class="card"><span class="icon-badge tone-pink"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>見てもらう<wbr>だけでも</h3><p>招待コードを<wbr>伝えるだけで、<wbr>相手も<wbr>同じ<wbr>ログの<wbr>動画を<wbr>見られます。<wbr>離れて<wbr>暮らす<wbr>家族に、<wbr>毎日の<wbr>ひとこまを。</p></li>
         <li class="card"><span class="icon-badge tone-green"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span><h3>いっしょに<wbr>撮りためても</h3><p>参加した<wbr>人も<wbr>動画を<wbr>送れます。<wbr>ログの<wbr>フィルムでは、<wbr>みんなが<wbr>直近&nbsp;7&nbsp;日に<wbr>送った<wbr>動画が、<wbr>撮った<wbr>順に<wbr>つながって<wbr>流れます。<wbr>作った<wbr>人を<wbr>含めて 12&nbsp;人まで。</p></li>
@@ -114,36 +157,46 @@
     </div>
   </section>
 
+  <section class="section" id="how">
+    <div class="wrap">
+      <div><h2>動画を<wbr>撮るだけで<wbr>勝手に<wbr>AI&nbsp;が<wbr>整理。</h2></div>
+      <ol class="timeline">
+        <li class="timeline-step"><span class="step-no tone-orange">1</span><h3>その場で<wbr>10&nbsp;秒<wbr>撮る</h3><p>アプリを<wbr>起動し、<wbr>動画を<wbr>撮影。</p></li>
+        <li class="timeline-step"><span class="step-no tone-green">2</span><h3>AI&nbsp;が<wbr>タグ付け</h3><p>送った<wbr>動画に AI&nbsp;が<wbr>タグと<wbr>キャプションを<wbr>付けます。<wbr>送る前に<wbr>自分で<wbr>タグを<wbr>足すことも、<wbr>あとから<wbr>直すことも<wbr>できます。</p></li>
+        <li class="timeline-step"><span class="step-no tone-blue">3</span><h3>言葉で<wbr>探す</h3><p><span class="nw">「ごはん」「公園」の</span><wbr>ような<wbr>タグや<wbr>言葉で<wbr>探せます。</p></li>
+      </ol>
+    </div>
+  </section>
+
+
   <section class="section" id="film">
     <div class="wrap">
-      <div><h2>みんなの<wbr>10&nbsp;秒が、<wbr>あの日の<wbr>一本に。</h2></div>
-      <div class="film-flow" role="img" aria-label="3 人がそれぞれ撮った動画から、期間とタグを選んで、一本のフィルムにして保存するイメージ">
+      <div class="film-head"><h2>みんなの<wbr>10&nbsp;秒が、<wbr>1&nbsp;本の<wbr>フィルムに。</h2><div class="scene-tabs" role="group" aria-label="画面の例を切り替える"><label for="scene-family">子育て</label><label for="scene-festival">学園祭</label><label for="scene-wedding">結婚式</label></div></div>
+      <div class="film-flow" role="img" aria-label="3 人がそれぞれ撮った動画から、期間とタグを選んで、1 本のフィルムにして保存するイメージ">
         <div class="film-panel">
           <span class="film-step">みんなが撮った動画</span>
-          <span class="film-clips"><span class="thumb tone-orange"><span class="thumb-who tone-blue">aya</span></span><span class="thumb tone-sky"><span class="thumb-who tone-orange">ken</span></span><span class="thumb tone-green"><span class="thumb-who tone-green">mio</span></span><span class="thumb tone-pink"><span class="thumb-who tone-orange">ken</span></span><span class="thumb tone-blue"><span class="thumb-who tone-green">mio</span></span><span class="thumb tone-purple"><span class="thumb-who tone-blue">aya</span></span><span class="thumb tone-sky"><span class="thumb-who tone-green">mio</span></span><span class="thumb tone-orange"><span class="thumb-who tone-orange">ken</span></span><span class="thumb tone-green"><span class="thumb-who tone-blue">aya</span></span></span>
+          <span class="film-clips"><span class="thumb shot1"><span class="thumb-who tone-blue">aya</span></span><span class="thumb shot2"><span class="thumb-who tone-orange">ken</span></span><span class="thumb shot3"><span class="thumb-who tone-green">mio</span></span><span class="thumb shot4"><span class="thumb-who tone-orange">ken</span></span><span class="thumb shot5"><span class="thumb-who tone-green">mio</span></span><span class="thumb shot6"><span class="thumb-who tone-blue">aya</span></span><span class="thumb shot7"><span class="thumb-who tone-green">mio</span></span><span class="thumb shot8"><span class="thumb-who tone-orange">ken</span></span><span class="thumb shot9"><span class="thumb-who tone-blue">aya</span></span></span>
         </div>
         <span class="film-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         <div class="film-panel">
           <span class="film-step">期間とタグを選ぶ</span>
           <span class="film-form">
-            <span class="film-field"><span class="film-key">期間</span><span class="film-date">2026.10.12〜2026.10.12</span></span>
-            <span class="film-field"><span class="film-key">タグ</span><span class="film-tags"><span class="tag is-on"># 運動会</span><span class="tag"># かけっこ</span><span class="tag"># お弁当</span></span></span>
+            <span class="film-field"><span class="film-key">期間</span><span class="film-date scene-only family">2026.12.14〜2026.12.20</span><span class="film-date scene-only festival">2026.11.03〜2026.11.03</span><span class="film-date scene-only wedding">2026.10.24〜2026.10.24</span></span>
+            <span class="film-field"><span class="film-key">タグ</span><span class="film-tags scene-only family"><span class="tag is-on"># ねこ</span><span class="tag"># 公園</span><span class="tag"># ごはん</span></span><span class="film-tags scene-only festival"><span class="tag is-on"># 模擬店</span><span class="tag"># ライブ</span><span class="tag"># 準備</span></span><span class="film-tags scene-only wedding"><span class="tag is-on"># 披露宴</span><span class="tag"># 挙式</span><span class="tag"># 乾杯</span></span></span>
             <span class="film-field"><span class="film-key">向き</span><span class="film-seg"><span class="is-on">縦</span><span>横</span></span></span>
           </span>
           <span class="film-make"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span>
         </div>
         <span class="film-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         <div class="film-panel">
-          <span class="film-step">一本のフィルム</span>
-          <span class="film-out"><span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-blue">aya</span></span></span><span class="player-seek"><span class="player-dot"></span></span><span class="player-count">2/9</span></span>
+          <span class="film-step">1&nbsp;本のフィルム</span>
+          <span class="film-out scene-only family"><span class="player-reel"><span class="reel-frame shot1"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame shot5"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame shot7"><span class="reel-who tone-green">mio</span></span><span class="reel-frame shot1"><span class="reel-who tone-blue">aya</span></span></span><span class="player-seek"><span class="player-dot"></span></span><span class="player-count">2/9</span></span><span class="film-out scene-only festival"><span class="player-reel"><span class="reel-frame shot2"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame shot4"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame shot3"><span class="reel-who tone-green">mio</span></span><span class="reel-frame shot2"><span class="reel-who tone-blue">aya</span></span></span><span class="player-seek"><span class="player-dot"></span></span><span class="player-count">2/9</span></span><span class="film-out scene-only wedding"><span class="player-reel"><span class="reel-frame shot3"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame shot4"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame shot6"><span class="reel-who tone-green">mio</span></span><span class="reel-frame shot3"><span class="reel-who tone-blue">aya</span></span></span><span class="player-seek"><span class="player-dot"></span></span><span class="player-count">2/9</span></span>
           <span class="film-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>端末に保存</span>
         </div>
       </div>
       <ul class="film-points">
         <li><h3>期間を<wbr>選んで<wbr>フィルムに</h3><p>運動会や<wbr>修学旅行の<wbr>日にちを<wbr>選ぶと、<wbr>ログの<wbr>みんなが<wbr>撮った<wbr>動画が、<wbr>撮った<wbr>順に<wbr>1&nbsp;本に<wbr>つながります。</p></li>
         <li><h3>タグで<wbr>絞る</h3><p><span class="nw">「運動会」の</span><wbr>ような<wbr>タグで、<wbr>見たい<wbr>場面だけに<wbr>絞れます。</p></li>
-        <li><h3>縦か横で<wbr>保存</h3><p>縦か横を<wbr>選んで、<wbr>1&nbsp;本の<wbr>動画として<wbr>端末に<wbr>保存できます。</p></li>
-        <li><h3>直近1週間の<wbr>フィルム</h3><p>すべての<wbr>ログの<wbr>直近&nbsp;7&nbsp;日の<wbr>動画を、<wbr>ホームで<wbr>撮った<wbr>順に<wbr>続けて<wbr>見られます。</p></li>
       </ul>
     </div>
   </section>
@@ -162,7 +215,7 @@
 
   <section class="section" id="install">
     <div class="wrap">
-      <div><h2>いまは<wbr>無料の<wbr>ベータ版で、<wbr>先に<wbr>使えます。</h2><p class="muted">Apple&nbsp;の<wbr>テスト配信<wbr>アプリ<wbr>TestFlight&nbsp;から<wbr>入れます。<wbr>iOS&nbsp;16.4&nbsp;以降の<wbr>iPhone&nbsp;で<wbr>使えます。</p></div>
+      <div><h2>ベータ版を<wbr>先行公開中</h2><p class="muted">Apple&nbsp;の<wbr>テスト配信<wbr>アプリ<wbr>TestFlight&nbsp;から<wbr>入れます。<wbr>iOS&nbsp;16.4&nbsp;以降の<wbr>iPhone&nbsp;で<wbr>使えます。</p></div>
       <ol class="grid cols-3 steps rows">
         <li class="card"><span class="step-no tone-orange">1</span><h3>iPhone で<wbr>リンクを<wbr>開く</h3><p>下の<wbr>ボタンを<wbr>iPhone&nbsp;で<wbr>押すと、<wbr>TestFlight&nbsp;の<wbr>案内が<wbr>開きます。</p></li>
         <li class="card"><span class="step-no tone-green">2</span><h3>TestFlight を<wbr>入れる</h3><p>案内に<wbr>沿って、<wbr>Apple&nbsp;の<wbr>無料アプリ<wbr>TestFlight&nbsp;を<wbr>App&nbsp;Store&nbsp;から<wbr>入れます。<wbr>入っていれば<wbr>そのまま<wbr>次へ。</p></li>
