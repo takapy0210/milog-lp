@@ -24,12 +24,12 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 
 | やりたいこと | 直す場所 |
 |---|---|
-| 問い合わせフォームの URL を入れる | `site.js` の `contactFormUrl`（Google フォームの https の URL。全ページに反映される） |
+| 問い合わせフォーム・TestFlight の URL を変える | `site.js` の `contactFormUrl`・`testflightUrl` と、各ページのリンクの `href` を一緒に直す（リンクはスクリプトなしで押せるよう HTML に直接書いている。食い違いはテストが落とす）。問い合わせのボタンはサポート・プライバシーポリシー・利用規約、TestFlight のボタンはトップのヒーロー・入れ方・締めの 3 か所 |
 | 文言を直す | 各 HTML を直接 |
 | 色や余白を直す | `styles.css` の先頭の変数（アプリの `tokens.ts` と合わせる） |
 | ロゴ（アプリアイコン）を差し替える | ヘッダーの「milog」は、アプリのホームの左上と同じワードマークを 4 ページに直接書いている（座標はアプリの `apps/mobile/src/components/brand/paths.ts` の `WORDMARK`、色は `styles.css` の `.wordmark`）。図案を変えたらここも直す。`assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`icon-180.png`（ホーム画面に追加したときのアイコン）はアプリのアイコンと同じ形にするため、アプリの `apps/mobile/assets/images/icon.png` を `sips -z 180 180` で縮めて作る（2026-12-15 から。アプリのアイコンは m とシークバーだけ）、`dev/og.html` を 1200×630 で `og.png`（ダークモードの Mac では、Chrome に `--blink-settings=preferredColorScheme=1` を付けてライトで撮る） |
 | キャッチコピーを変える | `index.html` の `<title>`・description・og・見出しと、`dev/og.html`（`og.png` も作り直す） |
-| App Store で公開したら | 2 か所の `<span class="button is-disabled" aria-disabled="true">近日公開</span>` を、ストアへのリンクに置き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
+| App Store で公開したら | トップの 3 か所の TestFlight のボタン（「iPhone で無料で試す」）と「入れ方」の節を、ストアへのリンクに置き換える（サポートの「milog を入れるには。」も直す）。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
 
 ヘッダーとフッターは 4 ページに同じ HTML を書いている。直すときは 4 つとも直す。
 
@@ -43,7 +43,7 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 
 ## App Store に申請する前に
 
-- **問い合わせフォームの URL を入れる**。引き継ぎ・データの消去・プライバシーポリシーの問い合わせ先は、すべてこのフォームに頼っている。空のままでは連絡手段が無い。
+- ~~問い合わせフォームの URL を入れる~~（2026-12-15 に入れた。`site.js` の `contactFormUrl`）。
 - 入れる URL は回答用のもの（`https://forms.gle/…` か `https://docs.google.com/forms/d/…/viewform`）。編集用（`…/edit`）は通らない。
 - アプリの機能や、扱うデータ（集める情報・保存先・共有の範囲・削除）を変えたら、`privacy.html` と `support.html` も直す。利用の条件（使える年齢・料金・禁止事項など）を変えたら `terms.html` も直す。
 - 使える年齢は 13 歳以上（18 歳未満は保護者の同意。milog #61 で決定）。App Store Connect の年齢区分の質問票には事実どおり答え、出た区分が 13+ より低ければ 13+ に上げる。

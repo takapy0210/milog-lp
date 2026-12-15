@@ -18,7 +18,6 @@
 <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="stylesheet" href="./styles.css">
-<script src="./site.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -42,12 +41,12 @@
             <path class="seek-done" d="M271.7 570H752.3" pathLength="100"/>
             <circle class="seek-dot" cx="271.7" cy="570" r="27"/>
           </svg>
-          <h1><span class="nw">数秒の動画が、</span><br><span class="nw">みんなで<span class="marker">探せる思い出</span></span><br><span class="nw">になる。</span></h1>
+          <h1><span class="nw">数秒の動画が、</span><br><span class="nw"><span class="marker">みんなで探せる思い出</span></span><br><span class="nw">になる。</span></h1>
         </div>
         <p class="lead">子ども、<wbr>パートナー、<wbr>ペット、<wbr>旅行や<wbr>行事を<wbr>ともにする<wbr>友だち。<wbr>その場で<wbr>撮るだけで AI&nbsp;が<wbr>タグを<wbr>付け、<wbr>ことばで<wbr>探せます。<wbr>ログは<wbr>招待コードで<wbr>共有でき、<wbr>みんなの<wbr>動画が<wbr>1本の<wbr>フィルムに<wbr>つながります。</p>
         <div class="hero-actions">
-          <span class="button is-disabled" aria-disabled="true">近日公開</span>
-          <p class="small muted">iPhone&nbsp;向け。<wbr>App&nbsp;Store&nbsp;で<wbr>公開の<wbr>準備を<wbr>しています。</p>
+          <a class="button" href="https://testflight.apple.com/join/fN7dG1wP" target="_blank" rel="noopener">iPhone で無料で試す</a>
+          <p class="small muted">無料の<wbr>ベータ版<wbr>（TestFlight）。<wbr><a href="#install">入れ方</a></p>
         </div>
       </div>
       <figure class="phone" aria-label="milog のログ詳細画面のイメージ">
@@ -87,7 +86,7 @@
       <div><p class="eyebrow">使い方</p><h2>撮る。<wbr>あとは、<wbr>AI&nbsp;に<wbr>おまかせ。</h2></div>
       <ol class="grid cols-3 steps rows">
         <li class="card"><span class="step-no tone-orange">1</span><h3>その場で<wbr>10&nbsp;秒<wbr>撮る</h3><p>アプリを<wbr>開いて、<wbr>最大&nbsp;10&nbsp;秒。<wbr>撮りためた<wbr>中から<wbr>選ぶ<wbr>手間は<wbr>ありません。</p></li>
-        <li class="card"><span class="step-no tone-green">2</span><h3>AI&nbsp;が<wbr>タグ付け</h3><p>送った<wbr>動画に AI&nbsp;が<wbr>タグと<wbr>キャプションを<wbr>付けます。<wbr>違っていたら<wbr>自分で<wbr>直せます。</p></li>
+        <li class="card"><span class="step-no tone-green">2</span><h3>AI&nbsp;が<wbr>タグ付け</h3><p>送った<wbr>動画に AI&nbsp;が<wbr>タグを<wbr>付けます。<wbr>送る前に<wbr>自分で<wbr>タグを<wbr>足すことも、<wbr>あとから<wbr>直すことも<wbr>できます。</p></li>
         <li class="card"><span class="step-no tone-blue">3</span><h3>ことばで<wbr>探す</h3><p><span class="nw">「ごはん」「公園」の</span><wbr>ような<wbr>タグや<wbr>ことばで<wbr>探せます。</p></li>
       </ol>
     </div>
@@ -110,14 +109,31 @@
         <li class="card"><span class="icon-badge tone-sky"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><h3>ログを<wbr>またいで<wbr>さがす</h3><p>すべての<wbr>ログから、<wbr>タグや<wbr>言葉で<wbr>動画を<wbr>探せます。</p></li>
         <li class="card"><span class="icon-badge tone-blue"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><h3>ログごとに<wbr>整理</h3><p><span class="nw">「こども」「ペット」の</span><wbr>ように<wbr>ログを<wbr>分けて<wbr>残せます。<wbr>1&nbsp;本の<wbr>動画を<wbr>複数の<wbr>ログに<wbr>入れる<wbr>ことも<wbr>できます。</p></li>
         <li class="card"><span class="icon-badge tone-pink"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><h3>直近1週間の<wbr>フィルム</h3><p>すべての<wbr>ログの<wbr>直近&nbsp;7&nbsp;日の<wbr>動画を、<wbr>ホームで<wbr>撮った<wbr>順に<wbr>続けて<wbr>見られます。</p></li>
-        <li class="card"><span class="icon-badge tone-purple"><svg viewBox="0 0 24 24"><path d="M8 3v4M16 3v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><h3>期間を<wbr>選んで<wbr>フィルムに</h3><p>運動会や<wbr>修学旅行の<wbr>日にちを<wbr>選ぶと、<wbr>ログの<wbr>みんなが<wbr>撮った<wbr>動画が<wbr>1&nbsp;本に<wbr>つながります。<wbr>タグで<wbr>絞ったり、<wbr>端末に<wbr>保存したり<wbr>できます。</p></li>
+        <li class="card"><span class="icon-badge tone-purple"><svg viewBox="0 0 24 24"><path d="M8 3v4M16 3v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><h3>期間を<wbr>選んで<wbr>フィルムに</h3><p>運動会や<wbr>修学旅行の<wbr>日にちを<wbr>選ぶと、<wbr>ログの<wbr>みんなが<wbr>撮った<wbr>動画が<wbr>1&nbsp;本に<wbr>つながります。<wbr>タグで<wbr>絞ったり、<wbr>縦か横を<wbr>選んで<wbr>1&nbsp;本の<wbr>動画として<wbr>端末に<wbr>保存したり<wbr>できます。</p></li>
+        <li class="card"><span class="icon-badge tone-orange"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span><h3>だれが<wbr>撮ったか、<wbr>ひと目で</h3><p>共有した<wbr>ログでは、<wbr>動画に<wbr>送った人の<wbr>アイコンが<wbr>付きます。<wbr>色は<wbr>その人が<wbr>選んだ<wbr>テーマカラーです。</p></li>
+        <li class="card"><span class="icon-badge tone-blue"><svg viewBox="0 0 24 24"><path d="M7 7l-4 5 4 5M17 7l4 5-4 5M3 12h18"/></svg></span><h3>スワイプで<wbr>次の<wbr>動画へ</h3><p>再生中に<wbr>横に<wbr>払うと、<wbr>立方体が<wbr>回るように<wbr>前後の<wbr>動画へ<wbr>送れます。</p></li>
         <li class="card"><span class="icon-badge tone-purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h3>ユーザー名だけで<wbr>始める</h3><p>メールアドレスも<wbr>パスワードも<wbr>要りません。<wbr>名前を<wbr>決めたら、<wbr>すぐ<wbr>撮りはじめられます。</p></li>
         <li class="card"><span class="icon-badge tone-orange"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span><h3>端末に<wbr>保存</h3><p>撮った<wbr>動画は<wbr>写真アプリに<wbr>保存できます。</p></li>
         <li class="card"><span class="icon-badge tone-green"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg></span><h3>音声を<wbr>外して<wbr>送る</h3><p>声や<wbr>周りの<wbr>音を<wbr>残したくない<wbr>ときは、<wbr>映像だけを<wbr>送れます。</p></li>
       </ul>
       <div class="theme-row">
-        <p class="small muted">テーマカラーは 7&nbsp;色から<wbr>選べます。</p>
+        <p class="small muted">テーマカラーは 7&nbsp;色から<wbr>選べて、<wbr>ログの<wbr>みんなに<wbr>見える<wbr>アイコンの<wbr>色にも<wbr>なります。</p>
         <div class="swatches" aria-hidden="true"><span class="swatch tone-ink"></span><span class="swatch tone-blue"></span><span class="swatch tone-sky"></span><span class="swatch tone-orange"></span><span class="swatch tone-green"></span><span class="swatch tone-purple"></span><span class="swatch tone-pink"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <div><p class="eyebrow">入れ方</p><h2>いまは<wbr>無料の<wbr>ベータ版で、<wbr>先に<wbr>使えます。</h2><p class="muted">Apple&nbsp;の<wbr>テスト配信<wbr>アプリ<wbr>TestFlight&nbsp;から<wbr>入れます。<wbr>iOS&nbsp;16.4&nbsp;以降の<wbr>iPhone&nbsp;で<wbr>使えます。</p></div>
+      <ol class="grid cols-3 steps rows">
+        <li class="card"><span class="step-no tone-orange">1</span><h3>iPhone で<wbr>リンクを<wbr>開く</h3><p>下の<wbr>ボタンを<wbr>iPhone&nbsp;で<wbr>押すと、<wbr>TestFlight&nbsp;の<wbr>案内が<wbr>開きます。</p></li>
+        <li class="card"><span class="step-no tone-green">2</span><h3>TestFlight を<wbr>入れる</h3><p>案内に<wbr>沿って、<wbr>Apple&nbsp;の<wbr>無料アプリ<wbr>TestFlight&nbsp;を<wbr>App&nbsp;Store&nbsp;から<wbr>入れます。<wbr>入っていれば<wbr>そのまま<wbr>次へ。</p></li>
+        <li class="card"><span class="step-no tone-blue">3</span><h3>milog を<wbr>インストール</h3><p>TestFlight&nbsp;で<wbr>milog&nbsp;を<wbr>インストールしたら、<wbr>ユーザー名を<wbr>決めるだけで<wbr>始められます。</p></li>
+      </ol>
+      <div class="cta-row">
+        <a class="button" href="https://testflight.apple.com/join/fN7dG1wP" target="_blank" rel="noopener">iPhone で無料で試す</a>
+        <p class="small muted">使ってみた<wbr>感想や<wbr>不具合は、<wbr><a href="https://forms.gle/oJxUXkCxZ9iKXx5k9" target="_blank" rel="noopener">問い合わせフォーム</a>から<wbr>教えてください。</p>
       </div>
     </div>
   </section>
@@ -135,7 +151,7 @@
           <circle class="seek-dot" cx="271.7" cy="570" r="27"/>
         </svg>
       <h2>今日の<wbr>10&nbsp;秒から、<wbr>はじめよう。</h2>
-      <span class="button is-disabled" aria-disabled="true">近日公開</span>
+      <a class="button" href="https://testflight.apple.com/join/fN7dG1wP" target="_blank" rel="noopener">iPhone で無料で試す</a>
     </div>
   </section>
 </main>
