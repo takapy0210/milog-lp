@@ -129,9 +129,9 @@ test("index.html: TestFlight で入れられることを、ヒーロー・入れ
   }
 });
 
-test("index.html: ヒーローの下線は「みんなで探せる思い出」全体", () => {
+test("index.html: ヒーローの下線は「私たちの思い出」", () => {
   const html = read("index.html");
-  assert.match(html, /<h1>[\s\S]*<span class="marker">みんなで探せる思い出<\/span>[\s\S]*<\/h1>/);
+  assert.match(html, /<h1>[\s\S]*<span class="marker">私たちの思い出<\/span>[\s\S]*<\/h1>/);
 });
 
 test("styles.css: 色の直値は変数の定義行だけ・外部を読み込まない", () => {
@@ -248,17 +248,60 @@ test("index.html: 生きもの(マスコット)はアイコンと同じ図形で
   }
 });
 
-test("styles.css: 動きは「視差効果を減らす」で止まり、スクロールの演出は対応ブラウザだけ", () => {
+test("styles.css: 動きは「視差効果を減らす」で止まり、スクロールで中身を出す演出・傾き・止まらない動きを使わない", () => {
   const css = read("styles.css");
   const reduce = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(reduce, /animation: none !important/);
-  // スクロールに合わせて出す演出で中身を隠すのは、対応していて、動きを減らす設定でないときだけ
-  const scroll = css.indexOf("@supports (animation-timeline: view())");
-  assert.ok(scroll > 0);
-  assert.match(css.slice(scroll), /^@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\) \{/);
+  // カードやカードの列をスクロールでふわっと出さない(どの節も同じ出方になり、対応しないブラウザとの差も生む)
+  assert.doesNotMatch(css, /animation-timeline/);
+  // ホバーで傾けない
+  assert.doesNotMatch(css, /:hover[^{]*\{[^}]*rotate/);
+  // 5 秒を超えて動き続けるもの(止めるボタンが無いもの)を置かない: 繰り返しの動きは回数を決める
+  for (const m of css.matchAll(/animation: ([^;]+);/g)) {
+    assert.doesNotMatch(m[1], /infinite/, `止まらない動き: ${m[1]}`);
+  }
   // 止まったときの生きものは、アイコンと同じ位置(シークバーの 11.4%)
   assert.match(css, /\.seek-dot \{[^}]*transform: translateX\(54\.7px\)/);
   assert.match(css, /\.seek-done \{[^}]*stroke-dashoffset: 88\.6/);
+});
+
+test("index.html: 見出しの上に小さなラベル(eyebrow)を置かず、絵の下に注記を付けない", () => {
+  const html = read("index.html");
+  assert.doesNotMatch(html, /class="eyebrow"/);
+  assert.doesNotMatch(read("styles.css"), /\.eyebrow/, "使わなくなったスタイルを残さない");
+  const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0] ?? "";
+  assert.doesNotMatch(main, /<figcaption/);
+  // 画面がイメージであることは、フッターに一度だけ書く
+  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.ok(footer.replaceAll("<wbr>", "").includes("画面はイメージです。実際の画面と異なる場合があります。"));
+});
+
+test("index.html: スマホの絵は、上でフィルムが流れ、下に撮った動画が 3 列で並び、みんなで共有していると分かる", () => {
+  const html = read("index.html");
+  const phone = html.match(/<figure class="phone"[\s\S]*?<\/figure>/)?.[0] ?? "";
+  const player = phone.match(/<div class="phone-player">[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.ok(player.includes("この1週間") && player.includes('<span class="player-reel">'), "流れるフィルム");
+  assert.ok(phone.replaceAll("&nbsp;", " ").includes("3 人で共有"), "共有している人数");
+  const thumbs = phone.match(/<span class="thumb tone-\w+">[\s\S]*?<\/span><\/span>/g) ?? [];
+  assert.ok(thumbs.length >= 9, "3 列で 3 段");
+  const who = new Set();
+  for (const t of thumbs) {
+    assert.match(t, /<span class="thumb-day">Day \d+<\/span>/, "Day の数");
+    who.add(t.match(/<span class="thumb-who tone-\w+">([a-z]+)<\/span>/)?.[1]);
+  }
+  assert.equal(who.size, 3, "3 人がそれぞれ撮った動画");
+  assert.match(read("styles.css"), /\.phone-grid \{[^}]*grid-template-columns: repeat\(3, 1fr\);/);
+  // スマホのブラウザでも絵の全体を見せる(下をぼかして切らない)
+  assert.doesNotMatch(read("styles.css"), /\.phone-screen \{[^}]*mask-image/);
+});
+
+test("index.html: ヒーローの入れ方へのリンクは「インストール方法」、テーマカラーの説明は置かない", () => {
+  const html = read("index.html");
+  const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(hero, /<a href="#install">インストール方法<\/a>/);
+  assert.ok(!hero.includes("入れ方"));
+  assert.doesNotMatch(html, /theme-row|swatch/);
+  assert.doesNotMatch(read("styles.css"), /theme-row|swatch/, "使わなくなったスタイルを残さない");
 });
 
 test("styles.css: 録画の赤は変数で持ち、ライトとダークで変える", () => {
@@ -275,10 +318,9 @@ test("styles.css: 締めのパネルは、ライトが白・ダークが黒(カ�
   assert.doesNotMatch(css, /--closing-bg|--rec-on-pastel/, "使わなくなった変数を残さない");
 });
 
-test("スマホ幅では縦を詰める: 手順と機能は横並びの行、ログの例は横に送る列", () => {
+test("スマホ幅では縦を詰める: 入れ方の手順は横並びの行、ログの例は横に送る列", () => {
   const html = read("index.html");
   assert.match(html, /<ol class="grid cols-3 steps rows">/);
-  assert.match(html, /<ul class="grid cols-3 rows">/);
   assert.match(html, /<ul class="grid cols-3 scroller">/);
   const css = read("styles.css");
   const at = css.indexOf("@media (max-width: 719px)");
@@ -287,8 +329,21 @@ test("スマホ幅では縦を詰める: 手順と機能は横並びの行、ロ
   assert.match(mobile, /\.rows > \.card \{[^}]*grid-template-columns: auto 1fr;/);
   assert.match(mobile, /\.scroller \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
   assert.match(mobile, /\.scroller > \* \{[^}]*scroll-snap-align: start;/);
-  // 横に送る列の中身は、縦スクロールの演出で隠さない
-  assert.match(css.slice(css.indexOf("@supports (animation-timeline: view())")), /@media \(max-width: 719px\) \{\s*\.scroller > \* \{ animation: none; \}/);
+});
+
+test("index.html: 使い方は 10 秒のシークバーに沿った 3 つの点、できることは枠の無い一覧", () => {
+  const html = read("index.html");
+  const how = html.match(/<section class="section" id="how">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(how, /<ol class="timeline">/);
+  assert.equal((how.match(/<li class="timeline-step">/g) ?? []).length, 3);
+  const features = html.match(/<section class="section" id="features">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(features, /<ul class="feature-list">/);
+  assert.doesNotMatch(features, /class="card/, "同じ大きさの箱を並べない");
+  // 項目は 4 つに絞る(スワイプ・音声を外す・ユーザー名だけで始める はサポートに任せ、フィルムは節を分ける)
+  assert.equal((features.match(/<li>/g) ?? []).length, 4);
+  assert.ok(!features.includes("フィルム"), "フィルムは専用の節で書く(同じことを 2 度書かない)");
+  const plain = features.replaceAll("<wbr>", "");
+  for (const word of ["スワイプで次の動画へ", "音声を外して送る", "ユーザー名だけで始める"]) assert.ok(!plain.includes(word), word);
 });
 
 test("ヒーロー: スマホ幅では生きものを小さくして見出しの左に置き、スマホの絵をファーストビューに入れる", () => {
@@ -302,17 +357,14 @@ test("ヒーロー: スマホ幅では生きものを小さくして見出しの
   assert.match(mobile, /\.hero-head \.mascot \{[^}]*width: 76px;/);
 });
 
-test("index.html: 訴求(数秒の動画がみんなで探せる思い出に・AI のタグ・ことばで探す・招待コードで共有・フィルム)を伝える", () => {
+test("index.html: 訴求(私が知らない私たちの思い出・それぞれが撮った 10 秒の動画が一本のフィルムに・AI の整理でことばで探せる)を伝える", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
   const text = (s) => s.replace(/<[^>]+>/g, "");
-  assert.match(html, /<title>milog \| 数秒の動画が、みんなで探せる思い出になる<\/title>/);
+  assert.match(html, /<title>milog \| 私が知らない、私たちの思い出。<\/title>/);
   const h1 = text(html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "");
-  assert.equal(h1, "数秒の動画が、みんなで探せる思い出になる。");
+  assert.equal(h1, "私が知らない、私たちの思い出。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
-  // 撮る相手(子ども・パートナー・ペット・行事の友だち)と、撮る → AI → 探す → 共有
-  for (const phrase of ["子ども", "パートナー", "ペット", "旅行", "友だち", "その場で", "AI がタグ", "ことばで探せ", "招待コード", "フィルム"]) {
-    assert.ok(lead.includes(phrase), `リードに「${phrase}」`);
-  }
+  assert.equal(lead, "同じ時間を過ごしていても、見ている景色は少しずつ違う。家族や友だちがそれぞれ撮った10 秒の動画が、一本のフィルムに。AI が自動で整理するから、見返したい瞬間もことばで探せます。");
   const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
   // ログのフィルムは実装どおり「直近 7 日・撮った順」。人数はオーナーを含めて 12 人(milog #52)
   for (const phrase of ["見てもらうだけ", "いっしょに撮りため", "招待コード", "直近 7 日", "撮った順", "作った人を含めて 12 人まで"]) {
@@ -342,10 +394,10 @@ test("index.html: 日本語は文節で折り返す(Safari でも効く <wbr> �
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
-test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 → 共有 → できること → 入れ方 → 締め", () => {
+test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 → 共有 → フィルム → できること → 入れ方 → 締め", () => {
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(order, ["hero", "logs", "how", "share", "features", "install", "closing"]);
+  assert.deepEqual(order, ["hero", "logs", "how", "share", "film", "features", "install", "closing"]);
 });
 
 test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
@@ -364,13 +416,24 @@ test("support.html: 入れ方(TestFlight)・感想の送り先・フィルムの
   }
 });
 
-test("index.html: できることに、直近1週間のフィルムと期間を選んだフィルム(milog #56)がある", () => {
+test("index.html: フィルムの節に、期間とタグで選んで・みんなの動画が撮った順に・縦か横で保存・直近1週間(milog #56)を書く", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
-  const features = html.match(/<section class="section" id="features">[\s\S]*?<\/section>/)?.[0] ?? "";
-  for (const phrase of ["直近1週間のフィルム", "期間を選んで", "撮った順"]) {
-    assert.ok(features.includes(phrase), `できることに「${phrase}」`);
+  const film = html.match(/<section class="section" id="film">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(film, /<h2>みんなの10 秒が、あの日の一本に。<\/h2>/);
+  for (const phrase of ["期間を選んで", "タグで絞", "ログのみんなが撮った動画", "撮った順", "縦か横", "1 本の動画として端末に保存", "直近1週間のフィルム", "直近 7 日"]) {
+    assert.ok(film.includes(phrase), `フィルムの節に「${phrase}」`);
   }
+  // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 一本のフィルム
+  assert.match(film, /<div class="film-flow"/);
+  assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
+  for (const word of ["BGM", "音楽", "トランジション", "自動で編集"]) assert.ok(!film.includes(word), `無い機能「${word}」を書かない`);
+});
+
+test("index.html: 共有の節の見出しは「ログはみんなで共有も。」", () => {
+  const html = read("index.html").replaceAll("<wbr>", "");
+  const share = html.match(/<section class="section" id="share">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(share, /<h2>ログはみんなで共有も。<\/h2>/);
 });
 
 test("terms.html: 年齢・料金・権利・共有・禁止事項・免責・変更・準拠法の条がある", () => {
