@@ -188,9 +188,28 @@ test("小さい表示(ヘッダーとファビコン)は、m とシークバー�
   assert.ok(x <= 259 - 45 && x + width >= 774 + 45 && y <= 205 - 45, "図がはみ出さない");
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /<a class="brand" href="\.\/"><img src="\.\/assets\/mark\.svg" alt="" width="32" height="32">milog<\/a>/, page);
+    assert.match(html, /<a class="brand" href="\.\/" aria-label="milog"><img src="\.\/assets\/mark\.svg" alt="" width="32" height="32"><svg class="wordmark" /, page);
     assert.match(html, /<link rel="icon" href="\.\/assets\/mark\.svg" type="image\/svg\+xml">/, page);
     assert.match(html, /<link rel="apple-touch-icon" href="\.\/assets\/icon-180\.png">/, `${page}: ホーム画面用はアプリアイコンのまま`);
+  }
+});
+
+test("ヘッダーの「milog」は、アプリのホームの左上と同じワードマークで描く", () => {
+  // アプリの apps/mobile/src/components/brand/paths.ts の WORDMARK と同じ座標(m・しっぽ・目はアイコンの図形、ilog は拡大して右に並べる)
+  const icon = readFileSync(join(root, "assets", "icon.svg"), "utf8");
+  const d = (needle) => icon.match(new RegExp(`<path d="(${needle}[^"]*)"`))[1];
+  const [, cx, cy, r] = icon.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="(24)"/);
+  for (const page of pages) {
+    const html = read(page);
+    const svg = html.match(/<svg class="wordmark"[\s\S]*?<\/svg>/)?.[0];
+    assert.ok(svg, page);
+    assert.match(svg, /^<svg class="wordmark" viewBox="250 140 1345 480" aria-hidden="true">/, `${page}: 読み上げはリンクの名前(milog)にまかせる`);
+    assert.ok(svg.includes(`<path class="wordmark-m" d="${d("M304.7")}"/>`), `${page}: m`);
+    assert.ok(svg.includes(`<path class="wordmark-tail" d="${d("M729.3")}"/>`), `${page}: しっぽ`);
+    assert.ok(svg.includes(`<circle class="wordmark-eye" cx="${cx}" cy="${cy}" r="${r}"/>`), `${page}: 目`);
+    assert.ok(svg.includes('<g transform="translate(263 -902) scale(1.85)"><path class="wordmark-ilog" d="M326.4 649V745'), `${page}: ilog`);
+    assert.ok(svg.includes('<circle class="wordmark-dot" cx="867" cy="200" r="46"/>'), `${page}: i の赤い点`);
+    assert.doesNotMatch(svg, /\s(?:fill|stroke|style)="/, "色と線は CSS で決める");
   }
 });
 

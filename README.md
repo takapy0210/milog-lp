@@ -27,7 +27,7 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 | 問い合わせフォームの URL を入れる | `site.js` の `contactFormUrl`（Google フォームの https の URL。全ページに反映される） |
 | 文言を直す | 各 HTML を直接 |
 | 色や余白を直す | `styles.css` の先頭の変数（アプリの `tokens.ts` と合わせる） |
-| ロゴ（アプリアイコン）を差し替える | `assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`dev/icon.html` を 180px で `icon-180.png`、`dev/og.html` を 1200×630 で `og.png`（ダークモードの Mac では、Chrome に `--blink-settings=preferredColorScheme=1` を付けてライトで撮る） |
+| ロゴ（アプリアイコン）を差し替える | ヘッダーの「milog」は、アプリのホームの左上と同じワードマークを 4 ページに直接書いている（座標はアプリの `apps/mobile/src/components/brand/paths.ts` の `WORDMARK`、色は `styles.css` の `.wordmark`）。図案を変えたらここも直す。`assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`dev/icon.html` を 180px で `icon-180.png`、`dev/og.html` を 1200×630 で `og.png`（ダークモードの Mac では、Chrome に `--blink-settings=preferredColorScheme=1` を付けてライトで撮る） |
 | キャッチコピーを変える | `index.html` の `<title>`・description・og・見出しと、`dev/og.html`（`og.png` も作り直す） |
 | App Store で公開したら | 2 か所の `<span class="button is-disabled" aria-disabled="true">近日公開</span>` を、ストアへのリンクに置き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
 
