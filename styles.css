@@ -79,6 +79,14 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
 .brand img { width: 32px; height: 32px; border-radius: 22.37%; box-shadow: 0 0 0 1px var(--border); }
+/* 「milog」はアプリのホームの左上と同じワードマーク(apps/mobile の components/brand/Wordmark)。目はヘッダーの地の色で抜き、i の点は録画の赤 */
+.wordmark { height: 32px; width: auto; aspect-ratio: 1345 / 480; color: var(--text); }
+.wordmark path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.wordmark-m { stroke-width: 90; }
+.wordmark-tail { stroke-width: 34; }
+.wordmark-ilog { stroke-width: 41.08; }
+.wordmark-eye { fill: var(--bg); }
+.wordmark-dot { fill: var(--rec); }
 .site-header nav a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 4px; }
 
 .site-footer { border-top: 1px solid var(--border); padding-block: 32px 48px; }
