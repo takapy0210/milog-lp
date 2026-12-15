@@ -19,7 +19,7 @@ for (const page of pages) {
     assert.match(html, /<title>[^<]*milog[^<]*<\/title>/);
     assert.match(html, /<meta name="description" content="[^"]{20,}">/);
     assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
-    assert.match(html, /<script src="\.\/site\.js" defer><\/script>/);
+    assert.doesNotMatch(html, /<script/, "スクリプトを使わない(リンクは HTML に直接書く)");
     assert.match(html, /<main[\s>]/);
   });
 
@@ -97,10 +97,41 @@ test("support.html: 1つのログの人数の上限はアプリと同じ12人", 
   assert.match(read("support.html"), /作った人を含めて 12 人まで/);
 });
 
-test("問い合わせ欄は、スクリプトが動かなくても「準備中」と読める", () => {
-  const html = read("support.html");
-  assert.match(html, /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
-  assert.match(read("privacy.html"), /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
+const FORM_LINK = (url) => `<a class="button" href="${url}" target="_blank" rel="noopener">問い合わせフォームを開く</a>`;
+
+test("問い合わせ欄(サポート・プライバシーポリシー・利用規約)は、Google フォームを開くボタン", () => {
+  for (const page of ["support.html", "privacy.html", "terms.html"]) {
+    const html = read(page);
+    assert.ok(html.includes(FORM_LINK(SITE.contactFormUrl)), `${page} に問い合わせフォームのボタン`);
+    assert.ok(!html.includes("準備中"), `${page}: フォームはもうある`);
+  }
+});
+
+test("外へのリンクは site.js の URL と同じ・新しいタブで開き opener を渡さない", () => {
+  for (const page of pages) {
+    for (const m of read(page).matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)) {
+      assert.ok([SITE.contactFormUrl, SITE.testflightUrl].includes(m[1]), `${page}: ${m[1]}`);
+      assert.match(m[0], /target="_blank" rel="noopener"/, m[0]);
+    }
+  }
+});
+
+test("index.html: TestFlight で入れられることを、ヒーロー・入れ方・締めの3か所で示す", () => {
+  const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
+  const tf = `<a class="button" href="${SITE.testflightUrl}" target="_blank" rel="noopener">iPhone で無料で試す</a>`;
+  assert.equal(html.split(tf).length - 1, 3);
+  assert.ok(!html.includes("近日公開"), "もう入れられる");
+  const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(hero.includes(tf) && hero.includes('href="#install"'), "ヒーローにボタンと入れ方への導線");
+  const install = html.match(/<section class="section" id="install">[\s\S]*?<\/section>/)?.[0] ?? "";
+  for (const phrase of ["無料のベータ版", "TestFlight", "App Store から入れ", "iOS 16.4 以降", "ユーザー名を決めるだけ", "問い合わせフォーム"]) {
+    assert.ok(install.includes(phrase), `入れ方の節に「${phrase}」`);
+  }
+});
+
+test("index.html: ヒーローの下線は「みんなで探せる思い出」全体", () => {
+  const html = read("index.html");
+  assert.match(html, /<h1>[\s\S]*<span class="marker">みんなで探せる思い出<\/span>[\s\S]*<\/h1>/);
 });
 
 test("styles.css: 色の直値は変数の定義行だけ・外部を読み込まない", () => {
@@ -116,7 +147,7 @@ test("styles.css: 色の直値は変数の定義行だけ・外部を読み込�
 });
 
 const require = createRequire(import.meta.url);
-const { SITE, contactHref, applyContact } = require("../site.js");
+const { SITE, contactHref, testflightHref } = require("../site.js");
 
 test("contactHref: Google フォームの https URL だけを通す", () => {
   assert.equal(contactHref("https://docs.google.com/forms/d/e/abc123/viewform"), "https://docs.google.com/forms/d/e/abc123/viewform");
@@ -136,25 +167,12 @@ test("contactHref: Google フォームの https URL だけを通す", () => {
   }
 });
 
-function fakeDoc(count) {
-  const nodes = Array.from({ length: count }, () => ({ children: ["準備中"], replaceChildren(...c) { this.children = c; } }));
-  return { nodes, querySelectorAll: (sel) => (sel === "[data-contact-link]" ? nodes : []), createElement: (tag) => ({ tag }) };
-}
-
-test("applyContact: URL があればリンクに置き換え、無ければ触らない", () => {
-  const doc = fakeDoc(2);
-  assert.equal(applyContact(doc, "https://forms.gle/AbCd1234"), 2);
-  const link = doc.nodes[0].children[0];
-  assert.deepEqual([link.tag, link.href, link.target, link.rel], ["a", "https://forms.gle/AbCd1234", "_blank", "noopener"]);
-  assert.equal(link.textContent, "問い合わせフォームを開く");
-
-  const untouched = fakeDoc(1);
-  assert.equal(applyContact(untouched, "javascript:alert(1)"), 0);
-  assert.deepEqual(untouched.nodes[0].children, ["準備中"]);
-});
-
-test("公開前の既定値は空(準備中)か、Google フォームの URL", () => {
-  assert.ok(SITE.contactFormUrl === "" || contactHref(SITE.contactFormUrl) !== null);
+test("site.js の URL は、Google フォームの回答用と TestFlight の公開リンク", () => {
+  assert.equal(contactHref(SITE.contactFormUrl), SITE.contactFormUrl);
+  assert.equal(testflightHref(SITE.testflightUrl), SITE.testflightUrl);
+  for (const bad of ["", "http://testflight.apple.com/join/abc", "https://testflight.apple.com/v1/app/1", "https://testflight.apple.com.evil.example/join/abc", "https://testflight.apple.com/join/a?x=1"]) {
+    assert.equal(testflightHref(bad), null, bad);
+  }
 });
 
 test("ロゴは決定したアプリアイコン(生きものの m と ilog、シークバーの赤い点)", () => {
@@ -324,18 +342,26 @@ test("index.html: 日本語は文節で折り返す(Safari でも効く <wbr> �
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
-test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 → 共有 → できること → 締め", () => {
+test("index.html: 節の並びは、ヒーロー → ログの例 → 使い方 → 共有 → できること → 入れ方 → 締め", () => {
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(order, ["hero", "logs", "how", "share", "features", "closing"]);
+  assert.deepEqual(order, ["hero", "logs", "how", "share", "features", "install", "closing"]);
 });
 
 test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
   const html = read("support.html");
-  for (const phrase of ["「メンバー」を開いて", "招待コードを作り直す", "ログから抜けたい。", "ログから抜ける"]) {
+  for (const phrase of ["「…」から「メンバーと招待」を開いて", "招待コードを作り直す", "ログから抜けたい。", "「…」から「ログから抜ける」"]) {
     assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
   }
   assert.ok(!html.includes("外す機能はありません"), "実装済みの機能を「無い」と書かない");
+  assert.ok(!html.includes("ログの名前を押し"), "ログ名はただの見出し(milog #115)。メニューは右上の「…」");
+});
+
+test("support.html: 入れ方(TestFlight)・感想の送り先・フィルムの保存の選択肢", () => {
+  const html = read("support.html");
+  for (const phrase of ["milog を入れるには。", `<a href="${SITE.testflightUrl}" target="_blank" rel="noopener">`, "感想や要望を伝えたい。", "向き（縦・横）", "画質（720p・1080p）"]) {
+    assert.ok(html.includes(phrase), `「${phrase}」が無い`);
+  }
 });
 
 test("index.html: できることに、直近1週間のフィルムと期間を選んだフィルム(milog #56)がある", () => {
@@ -358,7 +384,6 @@ test("terms.html: 年齢・料金・権利・共有・禁止事項・免責・�
   ]) {
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
-  assert.match(html, /<p data-contact-link>問い合わせフォームは準備中です。<\/p>/);
   assert.match(html, /<h1>利用規約<\/h1>/);
 });
 

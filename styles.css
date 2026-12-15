@@ -136,6 +136,8 @@ h1, h2, h3, .brand, .eyebrow, .button, .chip, .step-no { font-family: var(--font
 .hero-copy { display: grid; gap: 20px; justify-items: start; }
 .hero-head { display: grid; gap: 20px; justify-items: start; }
 .hero-actions { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+.cta-row p { margin: 0; }
 .hero { overflow-x: clip; }
 .marker { background: linear-gradient(transparent 64%, var(--marker) 64% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
