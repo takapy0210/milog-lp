@@ -27,6 +27,7 @@
   --marker: #FFC9A3;
   --scrim: rgba(17, 17, 19, 0.55);
   --on-scrim: #FFFFFF;
+  --photo-scrim: rgba(37, 24, 17, 0.65);
   --blob-opacity: 0.9;
   --font-round: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", ui-rounded, "Arial Rounded MT Bold", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
@@ -205,6 +206,50 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .film-stack { display: flex; }
 .film-stack > span { width: 13px; height: 18px; border-radius: 4px; box-shadow: 0 0 0 1px var(--surface); }
 .film-stack > span + span { margin-left: -3px; }
+
+/* 子育て・学園祭・結婚式: <main> の先頭のラジオボタンで選び、ヒーローの絵とフィルムの節を一緒に切り替える(スクリプトなし) */
+.scene-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#scene-family:checked ~ * .scene-only:not(.family), #scene-festival:checked ~ * .scene-only:not(.festival), #scene-wedding:checked ~ * .scene-only:not(.wedding) { display: none; }
+.scenes { display: grid; gap: 20px; justify-items: center; }
+.scene-tabs { display: inline-flex; padding: 3px; border-radius: var(--r-full); background: var(--surface-alt); }
+.scene-tabs > label { display: grid; place-items: center; min-height: 38px; padding: 0 18px; border-radius: var(--r-full); font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+#scene-family:checked ~ * .scene-tabs > [for="scene-family"], #scene-festival:checked ~ * .scene-tabs > [for="scene-festival"], #scene-wedding:checked ~ * .scene-tabs > [for="scene-wedding"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-card); }
+#scene-family:focus-visible ~ * .scene-tabs > [for="scene-family"], #scene-festival:focus-visible ~ * .scene-tabs > [for="scene-festival"], #scene-wedding:focus-visible ~ * .scene-tabs > [for="scene-wedding"] { outline: 2px solid var(--text); outline-offset: 2px; }
+.film-head { display: grid; gap: 16px; justify-items: start; }
+main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
+#scene-festival:checked ~ *, .phone.festival { --scene: url("./assets/scenes/festival.webp"); }
+#scene-wedding:checked ~ *, .phone.wedding { --scene: url("./assets/scenes/wedding.webp"); }
+/* 写真は 3×3 に並んだ 1 枚の画像から切り出す */
+.scenes .phone-grid .thumb, .scenes .phone-player .reel-frame, .scenes .film-stack > span, .film-clips .thumb { background-image: var(--scene); background-size: 306% auto; background-position: 1% 1%; background-repeat: no-repeat; }
+.scenes .phone-grid .shot2, .film-clips .shot2, .scenes .film-stack > span:nth-child(2) { background-position: 50% 1%; }
+.scenes .phone-grid .shot3, .film-clips .shot3 { background-position: 99% 1%; }
+.scenes .phone-grid .shot4, .film-clips .shot4 { background-position: 1% 50%; }
+.scenes .phone-grid .shot5, .film-clips .shot5, .scenes .film-stack > span:nth-child(3) { background-position: 50% 50%; }
+.scenes .phone-grid .shot6, .film-clips .shot6 { background-position: 99% 50%; }
+.scenes .phone-grid .shot7, .film-clips .shot7 { background-position: 1% 99%; }
+.scenes .phone-grid .shot8, .film-clips .shot8 { background-position: 50% 99%; }
+.scenes .phone-grid .shot9, .film-clips .shot9 { background-position: 99% 99%; }
+.scenes .phone-player .reel-frame { background-position: 1% 6%; }
+.scenes .phone-player .reel-frame:nth-child(2) { background-position: 1% 48%; }
+.scenes .phone-player .reel-frame:nth-child(3) { background-position: 50% 50%; }
+.scenes .film-stack > span { background-size: auto 306%; }
+/* フィルムの節の縦長のフィルムは、写真の真ん中を縦に切り出す */
+.film-out .reel-frame { background-image: var(--scene); background-size: auto 306%; background-repeat: no-repeat; }
+.film-out .shot1 { background-position: 9% 1%; }
+.film-out .shot2 { background-position: 50% 1%; }
+.film-out .shot3 { background-position: 91% 1%; }
+.film-out .shot4 { background-position: 9% 50%; }
+.film-out .shot5 { background-position: 50% 50%; }
+.film-out .shot6 { background-position: 91% 50%; }
+.film-out .shot7 { background-position: 9% 99%; }
+.film-out .shot8 { background-position: 50% 99%; }
+.film-out .shot9 { background-position: 91% 99%; }
+.film-out .player-count { background: var(--photo-scrim); }
+.scenes .player-pill, .scenes .thumb-day, .scenes .player-count { background: var(--photo-scrim); color: var(--on-scrim); }
+/* 何本目かの数字はフィルムと一緒に進める */
+.scenes .player-count { font-size: 0; }
+.scenes .player-count::after { content: "1/3"; font-size: 9px; animation: reel-index 9s step-end 3; }
+@keyframes reel-index { 30% { content: "2/3"; } 63% { content: "3/3"; } 96% { content: "1/3"; } }
 .film-label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-round); font-size: 11px; font-weight: 700; }
 .film-label svg { width: 12px; height: 12px; }
 .phone-fab { flex: none; width: 40px; height: 40px; border-radius: var(--r-full); background: var(--surface); color: var(--text); display: grid; place-items: center; box-shadow: var(--shadow-card); }
@@ -212,13 +257,14 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 
 .step-no { width: 44px; height: 44px; border-radius: var(--r-full); display: grid; place-items: center; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
 /* 使い方: 10 秒のシークバーに沿った 3 つの点。節の地を変えてリズムを付ける */
-#how { background: var(--surface); border-block: 1px solid var(--border); }
+#logs { background: var(--surface); border-block: 1px solid var(--border); }
+#logs .rows > .card { background: var(--bg); }
 .timeline { position: relative; display: grid; gap: 28px; }
 /* シークバー: 再生した側は濃く、まだの側は薄い(アイコンと同じ) */
 .timeline-step:not(:last-child)::before { content: ""; position: absolute; left: 20px; top: 44px; bottom: -28px; width: 4px; background: color-mix(in srgb, var(--text) 28%, transparent); }
 .timeline-step:first-child::before { background: var(--text); }
 .timeline-step { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 4px; align-content: start; }
-.timeline-step .step-no { grid-row: span 2; box-shadow: 0 0 0 6px var(--surface); }
+.timeline-step .step-no { grid-row: span 2; box-shadow: 0 0 0 6px var(--bg); }
 .timeline-step p { color: var(--text-muted); font-size: 15px; }
 /* できること: 枠を付けず、細い線で区切る一覧 */
 .feature-list { display: grid; column-gap: 32px; }
@@ -311,15 +357,15 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
   .feature-list { grid-template-columns: repeat(2, 1fr); }
   .film-flow { grid-template-columns: 1fr auto 1fr auto 1fr; }
   .film-arrow svg { rotate: 0deg; }
-  .film-points { grid-template-columns: repeat(4, 1fr); }
+  .film-points { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* 入場の動きはヒーローだけ、読み込んだときに一度 */
 @keyframes enter { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
-.hero-copy > *, .hero .phone { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-copy > *, .hero .scenes { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
 .hero-copy > :nth-child(3) { animation-delay: 0.16s; }
-.hero .phone { animation-delay: 0.24s; }
+.hero .scenes { animation-delay: 0.24s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
