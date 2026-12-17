@@ -140,6 +140,8 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
 .cta-row p { margin: 0; }
 .hero { overflow-x: clip; }
+/* β版の注記: ヒーローの下、中央に小さく */
+.hero-note { justify-self: center; text-align: center; }
 .marker { background: linear-gradient(transparent 64%, var(--marker) 64% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* 生きもの(アイコンの m)。図形は assets/icon.svg と同じで、目は置き場所の地の色(--eye)で抜く */
@@ -258,7 +260,8 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
 .step-no { width: 44px; height: 44px; border-radius: var(--r-full); display: grid; place-items: center; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
 /* 使い方: 10 秒のシークバーに沿った 3 つの点。節の地を変えてリズムを付ける */
 #logs { background: var(--surface); border-block: 1px solid var(--border); }
-#logs .rows > .card { background: var(--bg); }
+/* ログの節の共有の説明は、カードの列の幅いっぱいに置き、PC では「OK。」のあとの <br> で 2 行にする */
+#logs .lead { max-width: none; }
 .timeline { position: relative; display: grid; gap: 28px; }
 /* シークバー: 再生した側は濃く、まだの側は薄い(アイコンと同じ) */
 .timeline-step:not(:last-child)::before { content: ""; position: absolute; left: 20px; top: 44px; bottom: -28px; width: 4px; background: color-mix(in srgb, var(--text) 28%, transparent); }
@@ -344,28 +347,28 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
 
 @media (min-width: 720px) {
   .hero > .wrap { grid-template-columns: 1.15fr 0.85fr; }
+  .hero-note { grid-column: 1 / -1; }
   /* いちばん長い行「私たちの思い出。」(8字)が左の列に収まる大きさにする。収まらないと右のスマホの絵が押されて細くなる */
   .hero h1 { font-size: clamp(32px, calc((100vw - 80px) * 0.054), 56px); }
   .section { padding-block: 88px; }
   .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
   .timeline { grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .timeline-step::before { display: none; }
   .timeline::before { content: ""; position: absolute; border-radius: var(--r-full); left: 22px; right: calc((100% - 64px) / 3 - 22px); top: 20px; bottom: auto; width: auto; height: 4px; background: linear-gradient(to right, var(--text) 0 50%, color-mix(in srgb, var(--text) 28%, transparent) 50%); }
   .timeline-step { grid-template-columns: 1fr; row-gap: 8px; }
   .timeline-step .step-no { grid-row: auto; margin-bottom: 12px; }
-  .feature-list { grid-template-columns: repeat(2, 1fr); }
+  .feature-list { grid-template-columns: repeat(3, 1fr); }
   .film-flow { grid-template-columns: 1fr auto 1fr auto 1fr; }
   .film-arrow svg { rotate: 0deg; }
-  .film-points { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* 入場の動きはヒーローだけ、読み込んだときに一度 */
 @keyframes enter { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
-.hero-copy > *, .hero .scenes { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-copy > *, .hero .scenes, .hero-note { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
 .hero-copy > :nth-child(3) { animation-delay: 0.16s; }
 .hero .scenes { animation-delay: 0.24s; }
+.hero-note { animation-delay: 0.32s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
