@@ -604,3 +604,27 @@ test("privacy.html・support.html: 登録の接続元はハッシュで24時間�
   assert.ok(read("privacy.html").includes("鍵付きのハッシュ）に変えて24時間だけ保存"));
   assert.ok(read("support.html").includes("1人1日50本まで"));
 });
+
+// PC で見ている人が、スマホのカメラで TestFlight を開けるように QR コードを出す(2026-12-17)
+test("assets/testflight-qr.svg: TestFlight の招待リンクの QR(リンクを変えたら dev/make-qr.swift で作り直す)", () => {
+  const svg = read("assets/testflight-qr.svg");
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.equal(svg.match(/data-url="([^"]+)"/)?.[1], SITE.testflightUrl, "site.js の testflightUrl と同じリンクの QR");
+  assert.match(svg, /fill="#fff"/, "ダークモードでも読めるよう白い地に黒い点");
+  assert.ok(existsSync(join(root, "dev/make-qr.swift")), "作り方を残す");
+});
+
+test("index.html: PC ではヒーローに「QRコードで開く」、ベータ版の節に QR を出し、スマホでは出さない", () => {
+  const html = read("index.html");
+  const img = '<img src="assets/testflight-qr.svg" width="148" height="148" alt="TestFlightの招待リンクのQRコード">';
+  const hero = html.match(/<div class="hero-actions">[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+  assert.match(hero, /<details class="qr-pop">\s*<summary class="button button-ghost">QRコードで開く<\/summary>/);
+  assert.ok(hero.includes(img), "ヒーローの QR");
+  const install = html.match(/<section class="section" id="install">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(install, /<div class="qr-card">/);
+  assert.ok(install.includes(img), "ベータ版の節の QR");
+  assert.match(install.replaceAll("<wbr>", ""), /<p>iPhoneのカメラで読み取ると、<br>TestFlightの案内が開きます。<\/p><\/div>/);
+  const css = read("styles.css");
+  assert.match(css, /\.qr-pop, \.qr-card \{ display: none; \}/, "既定(スマホ)では出さない");
+  assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-pop \{ display: block;/, "PC(マウスで見る幅の広い画面)だけ出す");
+});
