@@ -628,3 +628,13 @@ test("index.html: PC ではヒーローに「QRコードで開く」、ベータ
   assert.match(css, /\.qr-pop, \.qr-card \{ display: none; \}/, "既定(スマホ)では出さない");
   assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-pop \{ display: block;/, "PC(マウスで見る幅の広い画面)だけ出す");
 });
+
+// アプリのサムネイルの長押しメニュー(タグを編集・端末に保存・動画を削除。アプリ #139、2026-12-17)をサポートにも書く
+test("support.html: タグの編集と削除は、「…」とサムネイルの長押しのメニューの両方から", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  const tags = dd("AIが付けたタグが違います。");
+  assert.ok(tags.includes("動画を開いて「…」から") && tags.includes("サムネイルを長押しして出るメニュー"), tags);
+  const del = html.match(/<dd>動画を開いて「…」から[^<]*削除できます[\s\S]*?<\/dd>/)?.[0] ?? "";
+  assert.ok(del.includes("サムネイルを長押しして出るメニュー"), "動画の削除");
+});
