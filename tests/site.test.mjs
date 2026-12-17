@@ -199,6 +199,12 @@ test("ロゴは決定したアプリアイコン(生きものの m と ilog、�
   assert.deepEqual(size("og.png"), [1200, 630]);
 });
 
+test("OGP 画像の URL は 4 ページで同じ(差し替えたら ?v= の数字を上げて、SNS に古い画像を使わせない)", () => {
+  const urls = pages.map((page) => read(page).match(/<meta property="og:image" content="([^"]+)">/)?.[1]);
+  assert.match(urls[0], /^https:\/\/takapy0210\.github\.io\/milog-lp\/assets\/og\.png\?v=\d+$/);
+  for (const [i, url] of urls.entries()) assert.equal(url, urls[0], pages[i]);
+});
+
 test("小さい表示(ヘッダーとファビコン)は、m とシークバーだけを大きく切り出したマークを使う", () => {
   const shapes = (svg) => svg.match(/<(?:path|circle)[^>]*\/>/g) ?? [];
   const icon = shapes(readFileSync(join(root, "assets", "icon.svg"), "utf8"));
