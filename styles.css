@@ -352,9 +352,9 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
   .hero h1 { font-size: clamp(32px, calc((100vw - 80px) * 0.054), 56px); }
   .section { padding-block: 88px; }
   .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-  .timeline { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .timeline { grid-template-columns: repeat(4, 1fr); gap: 32px; }
   .timeline-step::before { display: none; }
-  .timeline::before { content: ""; position: absolute; border-radius: var(--r-full); left: 22px; right: calc((100% - 64px) / 3 - 22px); top: 20px; bottom: auto; width: auto; height: 4px; background: linear-gradient(to right, var(--text) 0 50%, color-mix(in srgb, var(--text) 28%, transparent) 50%); }
+  .timeline::before { content: ""; position: absolute; border-radius: var(--r-full); left: 22px; right: calc((100% - 96px) / 4 - 22px); top: 20px; bottom: auto; width: auto; height: 4px; background: linear-gradient(to right, var(--text) 0 33.333%, color-mix(in srgb, var(--text) 28%, transparent) 33.333%); }
   .timeline-step { grid-template-columns: 1fr; row-gap: 8px; }
   .timeline-step .step-no { grid-row: auto; margin-bottom: 12px; }
   .feature-list { grid-template-columns: repeat(3, 1fr); }

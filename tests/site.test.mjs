@@ -400,16 +400,20 @@ test("スマホ幅では縦を詰める: 入れ方の手順は横並びの行、
   assert.match(mobile, /\.scroller > \* \{[^}]*scroll-snap-align: start;/);
 });
 
-test("index.html: 使い方は 10 秒のシークバーに沿った 3 つの点、できることは枠の無い一覧", () => {
+test("index.html: 使い方は 10 秒のシークバーに沿った 4 つの点、できることは枠の無い一覧", () => {
   const html = read("index.html");
   const how = html.match(/<section class="section" id="how">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(how, /<ol class="timeline">/);
-  assert.equal((how.match(/<li class="timeline-step">/g) ?? []).length, 3);
+  assert.equal((how.match(/<li class="timeline-step">/g) ?? []).length, 4);
   const howText = how.replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
   assert.match(howText, /<h2>動画を撮るだけでAIが整理<\/h2>/);
   assert.ok(howText.includes("<h3>動画を撮影する</h3><p>アプリを起動し、動画を撮影。</p>"));
   assert.ok(howText.includes("<p>撮影した動画にAIがタグとキャプションを付けます。</p>"));
   assert.ok(howText.includes("<h3>テキストで探す</h3>"));
+  assert.ok(howText.includes('<span class="step-no tone-purple">4</span><h3>みんなの動画を1本のフィルムに</h3>'), "4 つ目はフィルム");
+  const howCss = read("styles.css");
+  assert.match(howCss, /\.timeline \{ grid-template-columns: repeat\(4, 1fr\); gap: 32px; \}/, "PC では 4 つを横に並べる");
+  assert.match(howCss, /right: calc\(\(100% - 96px\) \/ 4 - 22px\)/, "線は 4 つ目の点で終わる");
   const features = html.match(/<section class="section" id="features">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(features, /<ul class="feature-list">/);
   assert.match(features.replaceAll("<wbr>", ""), /<h2>撮りためた動画を、あとから見つけやすく<\/h2>/);
