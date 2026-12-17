@@ -491,17 +491,24 @@ test("support.html: 入れ方(TestFlight)・感想の送り先・フィルムの
   }
 });
 
+test("index.html: 最後の呼びかけは「1本の動画から、はじめよう」", () => {
+  const html = read("index.html").replaceAll("<wbr>", "");
+  assert.match(html, /<h2>1本の動画から、はじめよう<\/h2>/);
+  assert.ok(!html.includes("今日の10秒"));
+});
+
 test("index.html: フィルムの節に、期間やタグを選んで・みんなの動画が撮影順に1本になることを書く", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
   const film = html.match(/<section class="section" id="film">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(film, /<h2>みんなの動画が、1本のフィルムに<\/h2>/);
-  for (const phrase of ["<h3>期間やタグを選んで、一本のフィルムに</h3>", "タグで場面を絞り込む", "みんなが撮った動画が撮影順につながり", "1本のフィルムになります"]) {
+  for (const phrase of ["<h3>期間やタグを選んで、1本のフィルムに</h3>", "タグで場面を絞り込む", "みんなが撮った動画が撮影順につながり", "1本のフィルムになります"]) {
     assert.ok(film.includes(phrase), `フィルムの節に「${phrase}」`);
   }
-  // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 一本のフィルム
+  // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 1本のフィルム
   assert.match(film, /<div class="film-flow"/);
   assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
+  assert.ok(!html.includes("一本"), "「一本」ではなく「1本」と書く");
   // 説明は 1 つにまとめる(縦横の保存・直近1週間は書かない)
   assert.equal((film.match(/<ul class="film-points">[\s\S]*?<\/ul>/)?.[0].match(/<li>/g) ?? []).length, 1);
   assert.ok(!film.includes("縦か横で保存") && !film.includes("直近1週間のフィルム"));
