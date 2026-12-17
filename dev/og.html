@@ -7,17 +7,55 @@
 <title>milog OG 画像の元</title>
 <link rel="stylesheet" href="../styles.css">
 <style>
-  body { width: 1200px; height: 630px; overflow: hidden; display: grid; place-items: center; }
-  .og { display: flex; align-items: center; gap: 56px; padding: 0 96px; }
-  .og img { width: 200px; height: 200px; border-radius: 22.37%; box-shadow: var(--shadow-raised); }
-  .og h1 { font-size: 68px; }
-  .og p { font-size: 30px; color: var(--text-muted); margin-top: 16px; }
+  /* PC で開いたトップ(ヒーロー)と同じ組み立てを 1200×630 に収める。色・部品はサイトの styles.css のまま使い、ここでは大きさと置き場所だけを決める */
+  /* 撮るのは動きが止まったあとの姿(シークバーは少し進んだところ、フィルムは 1 枚目) */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  .og-copy { position: absolute; left: 88px; top: 0; bottom: 0; width: 640px; display: grid; align-content: center; gap: 44px; padding-bottom: 8px; }
+  .og .wordmark { height: 72px; }
+  /* リンクのプレビューで小さく出ても読めるよう、見出しはサイトより大きくする */
+  .og h1 { font-size: 80px; line-height: 1.22; }
+  /* スマホの絵はサイトの 300px 幅の部品をそのまま拡大する(中の文字や余白の比率を変えない)。下は切れてよい */
+  .og .scenes { position: absolute; left: 752px; top: 56px; width: 300px; transform: scale(1.22); transform-origin: top left; }
 </style>
 </head>
 <body>
-<div class="og">
-  <img src="../assets/icon.svg" alt="">
-  <div><h1>milog</h1><p>私が知らない、私たちの思い出。</p></div>
-</div>
+<main class="phrases og">
+  <div class="og-copy">
+    <svg class="wordmark" viewBox="250 140 1345 480" aria-hidden="true"><path class="wordmark-tail" d="M729.3 356.8q24 0 28 -26"/><path class="wordmark-m" d="M304.7 310.5q25.1 -60.5 46.9 -60.5q23.5 0 23.5 56.9V468M375.3 350.8c0 -87.9 172 -87.9 172 0V468M547.3 350.8c0 -87.9 172 -87.9 172 0V468"/><circle class="wordmark-eye" cx="341.7" cy="272" r="24"/><g transform="translate(263 -902) scale(1.85)"><path class="wordmark-ilog" d="M326.4 649V745M396.4 614V745M466.4 697a40.3 48 0 1 0 80.6 0a40.3 48 0 1 0 -80.6 0M617 697a40.3 48 0 1 0 80.6 0a40.3 48 0 1 0 -80.6 0M697.6 649V758.5c0 48.6 -72 48.6 -91.2 16.2"/></g><circle class="wordmark-dot" cx="867" cy="200" r="46"/></svg>
+    <h1><span class="nw">私が知らない、</span><br><span class="nw"><span class="marker">私たちの思い出</span>。</span></h1>
+  </div>
+  <div class="scenes">
+    <!-- index.html のヒーローの「子育て」の絵と同じマークアップ -->
+    <figure class="phone family scene-only" aria-label="子どもの動画を家族で共有する画面">
+      <span class="blob blob-a tone-sky" aria-hidden="true"></span><span class="blob blob-b tone-pink" aria-hidden="true"></span><span class="blob blob-c tone-orange" aria-hidden="true"></span>
+      <div class="phone-screen">
+        <div class="phone-bar"><span>9:41</span></div>
+        <div class="phone-nav"><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><strong>こども</strong><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="phone-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></span></div>
+        <div class="phone-filter"><span class="avatars"><span class="tone-blue">aya</span><span class="tone-orange">ken</span><span class="tone-green">mio</span></span><span class="phone-shared">3&nbsp;人で共有</span><span class="phone-sep"></span><span class="tag"># ごはん <span>7</span></span><span class="tag"># 公園 <span>6</span></span></div>
+        <div class="phone-player">
+          <span class="player-reel"><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span><span class="reel-frame tone-sky"><span class="reel-who tone-blue">aya</span></span><span class="reel-frame tone-green"><span class="reel-who tone-green">mio</span></span><span class="reel-frame tone-orange"><span class="reel-who tone-orange">ken</span></span></span>
+          <span class="player-pill">この1週間</span>
+          <span class="player-seek"><span class="player-dot"></span></span>
+          <span class="player-count" aria-hidden="true">1/3</span>
+        </div>
+        <span class="phone-week">2026.12.14〜2026.12.20</span>
+        <div class="phone-grid">
+          <span class="thumb shot1 tone-blue"><span class="thumb-day">Day 489</span><span class="thumb-who tone-orange">ken</span></span>
+          <span class="thumb shot2 tone-pink"><span class="thumb-day">Day 488</span><span class="thumb-who tone-blue">aya</span></span>
+          <span class="thumb shot3 tone-green"><span class="thumb-day">Day 488</span><span class="thumb-who tone-green">mio</span></span>
+          <span class="thumb shot4 tone-orange"><span class="thumb-day">Day 487</span><span class="thumb-who tone-blue">aya</span></span>
+          <span class="thumb shot5 tone-sky"><span class="thumb-day">Day 487</span><span class="thumb-who tone-orange">ken</span></span>
+          <span class="thumb shot6 tone-purple"><span class="thumb-day">Day 486</span><span class="thumb-who tone-green">mio</span></span>
+          <span class="thumb shot7 tone-green"><span class="thumb-day">Day 486</span><span class="thumb-who tone-orange">ken</span></span>
+          <span class="thumb shot8 tone-orange"><span class="thumb-day">Day 485</span><span class="thumb-who tone-green">mio</span></span>
+          <span class="thumb shot9 tone-blue"><span class="thumb-day">Day 485</span><span class="thumb-who tone-blue">aya</span></span>
+        </div>
+        <div class="phone-dock"><span class="phone-film"><span class="film-stack"><span class="tone-blue"></span><span class="tone-pink"></span><span class="tone-green"></span></span><span class="film-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>フィルムを作る</span></span><span class="phone-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg></span></div>
+      </div>
+    </figure>
+  </div>
+</main>
 </body>
 </html>
