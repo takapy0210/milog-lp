@@ -24,7 +24,8 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 
 | やりたいこと | 直す場所 |
 |---|---|
-| 問い合わせフォーム・TestFlight の URL を変える | `site.js` の `contactFormUrl`・`testflightUrl` と、各ページのリンクの `href` を一緒に直す（リンクはスクリプトなしで押せるよう HTML に直接書いている。食い違いはテストが落とす）。問い合わせのボタンはサポート・プライバシーポリシー・利用規約、TestFlight のボタンはトップのヒーロー・入れ方・締めの 3 か所 |
+| 問い合わせフォーム・TestFlight の URL を変える | `site.js` の `contactFormUrl`・`testflightUrl` と、各ページのリンクの `href` を一緒に直す（リンクはスクリプトなしで押せるよう HTML に直接書いている。食い違いはテストが落とす）。問い合わせのボタンはサポート・プライバシーポリシー・利用規約、TestFlight のボタンはトップのヒーロー・入れ方・締めの 3 か所。TestFlight の URL を変えたら、QR コード（`assets/testflight-qr.svg`）も `swift dev/make-qr.swift <新しい URL> > assets/testflight-qr.svg` で作り直す |
+| PC 向けの TestFlight の QR コード | PC（幅 720px 以上でマウスのとき）だけ、ヒーローの「QRコードで開く」（`<details>`。押すと QR の板が開く）と、ベータ版の節のボタンの横に QR を出す（スマホではボタンを押せば開けるので出さない。2026-12-17）。QR は外部のサービスやライブラリを使わず、macOS の CoreImage で作った SVG（`dev/make-qr.swift`）。作り直したら、画像にして iPhone のカメラで読めることを確かめる |
 | 文言を直す | 各 HTML を直接 |
 | 色や余白を直す | `styles.css` の先頭の変数（アプリの `tokens.ts` と合わせる） |
 | ロゴ（アプリアイコン）を差し替える | ヘッダーの「milog」は、アプリのホームの左上と同じワードマークを 4 ページに直接書いている（座標はアプリの `apps/mobile/src/components/brand/paths.ts` の `WORDMARK`、色は `styles.css` の `.wordmark`）。図案を変えたらここも直す。`assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`icon-180.png`（ホーム画面に追加したときのアイコン）はアプリのアイコンと同じ形にするため、アプリの `apps/mobile/assets/images/icon.png` を `sips -z 180 180` で縮めて作る（2026-12-15 から。アプリのアイコンは m とシークバーだけ）。ワードマークを変えたら `dev/og.html` にも写し、`og.png` を作り直す（下の行） |
