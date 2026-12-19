@@ -638,3 +638,23 @@ test("support.html: タグの編集と削除は、「…」とサムネイルの
   const del = html.match(/<dd>動画を開いて「…」から[^<]*削除できます[\s\S]*?<\/dd>/)?.[0] ?? "";
   assert.ok(del.includes("サムネイルを長押しして出るメニュー"), "動画の削除");
 });
+
+test("support.html: 機種変更の引き継ぎは id=transfer の節に手順で書く(アプリの「引き継ぎの方法を見る」が開く)", () => {
+  const html = read("support.html");
+  // アプリ(apps/mobile の lib/siteLinks.ts)が support.html#transfer を開く。id を変えるときはアプリも直す
+  assert.match(html, /<h2 id="transfer">機種変更のときの引き継ぎ<\/h2>/);
+  const section = html.match(/<h2 id="transfer">[\s\S]*?<h2/)?.[0] ?? "";
+  assert.match(section, /<ol>[\s\S]*<\/ol>/);
+  for (const phrase of [
+    "メールアドレスを登録", "問い合わせフォーム", "数字12桁", "24時間", "1回だけ",
+    "機種変更前のアカウントを引き継ぐ", "「はじめる」を押して新しく始めると、別のアカウントになります", "ほかの人に教えないで",
+  ]) assert.ok(section.includes(phrase), phrase);
+  // 10年有効のトークンを貼り付ける手順はやめた(milog #158)
+  assert.ok(!html.includes("トークン"));
+  // よくある質問からは、この節へ送る
+  assert.match(html, /<dt>機種変更をします。アカウントは引き継げますか。<\/dt>\s*<dd>[^<]*<a href="#transfer">/);
+  // 固定のヘッダーに見出しが隠れない・手順に番号が出る
+  const css = read("styles.css");
+  assert.match(css, /\.prose h2\[id\] \{ scroll-margin-top: \d+px; \}/);
+  assert.match(css, /\.prose ol \{ list-style: decimal;/);
+});
