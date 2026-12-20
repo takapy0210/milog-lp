@@ -668,3 +668,7 @@ test("AIに動画を送るかを選べることを、ポリシーとサポート
   const support = read("support.html").replaceAll("<wbr>", "");
   assert.match(support, /<dt>AIに動画を送りたくない。<\/dt>\s*<dd>[^<]*「AIでタグを付ける」をオフ/);
 });
+
+test("support.html: 問い合わせの節に id=contact がある(アプリの通報・停止の画面が開く)", () => {
+  assert.match(read("support.html"), /<h2 id="contact">問い合わせ<\/h2>/);
+});
