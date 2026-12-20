@@ -6,7 +6,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = ["index.html", "support.html", "privacy.html", "terms.html"];
+const pages = ["index.html", "guide.html", "support.html", "privacy.html", "terms.html"];
+// 文節で折り返すページ(<main class="phrases">)
+const phrasePages = ["index.html", "guide.html"];
 const read = (name) => readFileSync(join(root, name), "utf8");
 const BASE = "https://takapy0210.github.io/milog-lp/";
 
@@ -32,7 +34,8 @@ for (const page of pages) {
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
     assert.match(header, /href="\.\/"/);
-    assert.match(header, /href="\.\/support\.html"/);
+    assert.match(header, /<nav aria-label="サイト"><a href="\.\/guide\.html">使い方<\/a><a href="\.\/support\.html">サポート<\/a><\/nav>/);
+    assert.match(footer, /href="\.\/guide\.html"/);
     assert.match(footer, /href="\.\/support\.html"/);
     assert.match(footer, /href="\.\/privacy\.html"/);
     assert.match(footer, /href="\.\/terms\.html"/);
@@ -85,10 +88,12 @@ test(`${pages.join("・")}: 日本語と半角の英数字のあいだに空白�
   }
 });
 
-test("index.html: 未実装の機能を告知しない", () => {
-  const html = read("index.html").replaceAll("&nbsp;", " ");
-  for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "リール", "今週"]) {
-    assert.ok(!html.includes(word), `「${word}」は載せない`);
+test("index.html・guide.html: 未実装の機能を告知しない", () => {
+  for (const page of phrasePages) {
+    const html = read(page).replaceAll("&nbsp;", " ");
+    for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "リール", "今週"]) {
+      assert.ok(!html.includes(word), `${page}: 「${word}」は載せない`);
+    }
   }
 });
 
@@ -216,7 +221,7 @@ test("ロゴは決定したアプリアイコン(生きものの m と ilog、�
   assert.deepEqual(size("og.png"), [1200, 630]);
 });
 
-test("OGP 画像の URL は 4 ページで同じ(差し替えたら ?v= の数字を上げて、SNS に古い画像を使わせない)", () => {
+test("OGP 画像の URL は全ページで同じ(差し替えたら ?v= の数字を上げて、SNS に古い画像を使わせない)", () => {
   const urls = pages.map((page) => read(page).match(/<meta property="og:image" content="([^"]+)">/)?.[1]);
   assert.match(urls[0], /^https:\/\/takapy0210\.github\.io\/milog-lp\/assets\/og\.png\?v=\d+$/);
   for (const [i, url] of urls.entries()) assert.equal(url, urls[0], pages[i]);
@@ -297,15 +302,17 @@ test("styles.css: 動きは「視差効果を減らす」で止まり、スク�
   assert.match(css, /\.seek-done \{[^}]*stroke-dashoffset: 88\.6/);
 });
 
-test("index.html: 見出しの上に小さなラベル(eyebrow)を置かず、絵の下に注記を付けない", () => {
-  const html = read("index.html");
-  assert.doesNotMatch(html, /class="eyebrow"/);
+test("index.html・guide.html: 見出しの上に小さなラベル(eyebrow)を置かず、絵の下に注記を付けない", () => {
   assert.doesNotMatch(read("styles.css"), /\.eyebrow/, "使わなくなったスタイルを残さない");
-  const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0] ?? "";
-  assert.doesNotMatch(main, /<figcaption/);
-  // 画面がイメージであることは、フッターに一度だけ書く
-  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
-  assert.ok(footer.replaceAll("<wbr>", "").includes("画面はイメージです。実際の画面と異なる場合があります。"));
+  for (const page of phrasePages) {
+    const html = read(page);
+    assert.doesNotMatch(html, /class="eyebrow"/, page);
+    const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0] ?? "";
+    assert.doesNotMatch(main, /<figcaption/, page);
+    // 画面がイメージであることは、フッターに一度だけ書く
+    const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
+    assert.ok(footer.replaceAll("<wbr>", "").includes("画面はイメージです。実際の画面と異なる場合があります。"), page);
+  }
 });
 
 test("index.html: スマホの絵は、上でフィルムが流れ、下に撮った動画が 3 列で並び、みんなで共有していると分かる", () => {
@@ -451,25 +458,27 @@ test("index.html: 訴求(私が知らない私たちの思い出・それぞれ�
   assert.ok(html.includes('<meta name="description" content="同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が1本のフィルムになり、'));
 });
 
-test("index.html: 日本語は文節で折り返す(Safari でも効く <wbr> と keep-all。auto-phrase は Chrome だけ)", () => {
-  const html = read("index.html");
-  const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0];
-  assert.ok(main, "main に phrases を付ける");
-  // 折り返しうる長さ(10 文字以上)の見出し・文は、文節の切れ目を持つ。
-  // 行を <br> で決めて各行を nowrap にしたもの(トップの見出し)は折り返さないので、そのままでよい
-  for (const m of main.matchAll(/<(h1|h2|h3|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-    const text = m[2].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
-    const fixedLines = /^<span class="nw">[\s\S]*<\/span>$/.test(m[2]) && m[2].split("<br>").every((l) => l.startsWith('<span class="nw">'));
-    if (text.length >= 10 && !fixedLines) assert.match(m[2], /<wbr>/, `<${m[1]}> ${text}`);
+test("index.html・guide.html: 日本語は文節で折り返す(Safari でも効く <wbr> と keep-all。auto-phrase は Chrome だけ)", () => {
+  for (const page of phrasePages) {
+    const html = read(page);
+    const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0];
+    assert.ok(main, `${page}: main に phrases を付ける`);
+    // 折り返しうる長さ(10 文字以上)の見出し・文は、文節の切れ目を持つ。
+    // 行を <br> で決めて各行を nowrap にしたもの(トップの見出し)は折り返さないので、そのままでよい
+    for (const m of main.matchAll(/<(h1|h2|h3|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+      const text = m[2].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
+      const fixedLines = /^<span class="nw">[\s\S]*<\/span>$/.test(m[2]) && m[2].split("<br>").every((l) => l.startsWith('<span class="nw">'));
+      if (text.length >= 10 && !fixedLines) assert.match(m[2], /<wbr>/, `${page}: <${m[1]}> ${text}`);
+    }
+    // Safari は keep-all でも「の直後で折り返すので、かっこで始まる句は nowrap でまとめる
+    for (const m of main.matchAll(/(.{0,17})「/g)) {
+      if (m[1].endsWith("」")) continue; // 「…」「…」と続くときは、前のかっこと同じまとまり
+      assert.ok(m[1].endsWith('<span class="nw">'), `${page}: ${main.slice(m.index, m.index + 40)}`);
+    }
   }
   const css = read("styles.css");
   assert.match(css, /\.phrases :is\(h1, h2, h3, p, figcaption\) \{ word-break: keep-all; \}/);
   assert.doesNotMatch(css, /word-break: auto-phrase/, "Safari で効かない");
-  // Safari は keep-all でも「の直後で折り返すので、かっこで始まる句は nowrap でまとめる
-  for (const m of main.matchAll(/(.{0,17})「/g)) {
-    if (m[1].endsWith("」")) continue; // 「…」「…」と続くときは、前のかっこと同じまとまり
-    assert.ok(m[1].endsWith('<span class="nw">'), main.slice(m.index, m.index + 40));
-  }
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
@@ -704,4 +713,83 @@ test("terms.html: 改定は、変える内容と効力が生じる日を前も�
 
 test("support.html: メンバーを外す手順が、アプリの行の「…」のメニューに合っている", () => {
   assert.ok(read("support.html").replaceAll("<wbr>", "").includes("その人の「…」から「ログから外す」"));
+});
+
+test("guide.html: 使い方の節は、流れ → ログを作って招待 → 撮って送る → 見返す・さがす → フィルム → はじめ方", () => {
+  const html = read("guide.html");
+  const order = [...html.matchAll(/<section class="section[^"]*"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? "flow");
+  assert.deepEqual(order, ["flow", "share", "capture", "find", "film", "start"]);
+  const plain = html.replaceAll("<wbr>", "").replaceAll("&nbsp;", " ").replace(/<span class="nw">|<\/span>/g, "");
+  assert.match(plain, /<h1>milogの使い方<\/h1>/);
+  // 流れは、10 秒のシークバーに沿った 4 つの点。それぞれの節へ飛べる
+  const flow = html.match(/<section class="section">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(flow, /<ol class="timeline">/);
+  assert.deepEqual([...flow.matchAll(/<li class="timeline-step">[\s\S]*?<h3><a href="(#\w+)">/g)].map((m) => m[1]), ["#share", "#share", "#capture", "#film"]);
+  for (const [id, title] of [["share", "ログを作って招待する"], ["capture", "撮って送る"], ["find", "見返す・さがす"], ["film", "フィルムを作る"], ["start", "はじめ方"]]) {
+    const section = plain.match(new RegExp(`<section class="section[^"]*" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
+    assert.ok(section.includes(`<h2>${title}</h2>`), `${id} の見出しは「${title}」`);
+  }
+});
+
+test("guide.html: 書いてある手順と数字は、アプリと同じ", () => {
+  const plain = read("guide.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ").replace(/<span class="nw">|<\/span>/g, "");
+  const section = (id) => plain.match(new RegExp(`<section class="section[^"]*" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
+  // ログを作る・招待コードを送る・コードで参加する(ホームの「＋」と、ログの右上の「…」)
+  const share = section("share");
+  for (const phrase of ["ホームの「＋」から、名前と種類を決めます。", "ログの右上の「…」から、招待コードをコピーして送ります。", "ホームの「＋」から「コードで参加」を選びます。", "1つのログに12人まで"]) {
+    assert.ok(share.includes(phrase), `share に「${phrase}」`);
+  }
+  // 撮るのは最大10秒(設定で短くできるので「10秒の動画」と言い切らない)。送信は待たずに次へ
+  const capture = section("capture");
+  assert.equal((capture.match(/<li class="card">/g) ?? []).length, 4, "手順は 4 つ");
+  for (const phrase of ["最大10秒", "送信先のログ", "複数", "音声のあり・なし", "待たずに次の動画を撮れます"]) {
+    assert.ok(capture.includes(phrase), `capture に「${phrase}」`);
+  }
+  assert.ok(!plain.replaceAll("最大10秒", "").includes("10秒"), "「最大10秒」と書く");
+  // ログの中と、全部のログから探せる。AI に送るかは自分で選べる
+  const find = section("find");
+  for (const phrase of ["ログの中でさがす", "全部のログからさがす", "虫めがね", "自分で選べ", "設定で変えられます"]) {
+    assert.ok(find.includes(phrase), `find に「${phrase}」`);
+  }
+  // フィルムを作るときに選ぶのは期間とタグ。向き・音・画質は保存のとき
+  const film = section("film");
+  for (const phrase of ["期間とタグを選ぶと", "直近1週間", "縦か横か", "端末に保存"]) {
+    assert.ok(film.includes(phrase), `film に「${phrase}」`);
+  }
+  const flowFig = read("guide.html").match(/<div class="film-flow"[\s\S]*?<ul class="film-points/)?.[0] ?? "";
+  assert.ok(flowFig && !flowFig.includes("向き"), "絵に「向き」を出さない");
+  // 入れ方は TestFlight。ユーザー名だけで始められる
+  const start = section("start");
+  const tf = `<a class="button" href="${SITE.testflightUrl}" target="_blank" rel="noopener">iPhoneで無料で試す</a>`;
+  assert.ok(start.includes(tf), "TestFlight のボタン");
+  for (const phrase of ["TestFlight", "ユーザー名だけで始められます", "無料のベータ版", "iOS 16.4以降"]) {
+    assert.ok(start.includes(phrase), `start に「${phrase}」`);
+  }
+  assert.match(start, /<div class="qr-card"><img src="assets\/testflight-qr\.svg"/, "PC では QR も出す");
+});
+
+test("guide.html: スマホの絵とフィルムの絵は、トップと同じ部品をスクリプトなし・切り替えなしで置く", () => {
+  const html = read("guide.html");
+  assert.doesNotMatch(html, /scene-input|scene-tabs|scene-only/, "案の切り替えはトップだけ");
+  const phones = html.match(/<figure class="phone family"[\s\S]*?<\/figure>/g) ?? [];
+  assert.equal(phones.length, 1, "スマホの絵は 1 つ(子育て)");
+  assert.match(html, /<div class="scenes">\s*<figure class="phone family"/, "写真は .scenes の中で当たる");
+  assert.equal((phones[0].match(/<span class="thumb shot\d tone-\w+">/g) ?? []).length, 9);
+  assert.equal((html.match(/<div class="film-panel">/g) ?? []).length, 3);
+  assert.equal((html.match(/<span class="film-out">/g) ?? []).length, 1);
+  // トップから写すときに、閉じタグを余らせない・足りなくしない
+  for (const tag of ["span", "div", "li", "section"]) {
+    assert.equal((html.match(new RegExp(`<${tag}[\\s>]`, "g")) ?? []).length, (html.match(new RegExp(`</${tag}>`, "g")) ?? []).length, `<${tag}> の開きと閉じの数`);
+  }
+  // 丸い飾りが横にはみ出しても、横スクロールを出さない
+  assert.match(read("styles.css"), /#find \{ overflow-x: clip; \}/);
+});
+
+test("トップとサポートから、使い方のページへ行ける", () => {
+  const how = read("index.html").match(/<section class="section" id="how">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(how.replaceAll("<wbr>", ""), /<a href="\.\/guide\.html">くわしい使い方を見る<\/a>/);
+  const support = read("support.html");
+  const top = support.slice(0, support.indexOf("<h2>よくある質問</h2>"));
+  assert.match(top, /<a href="\.\/guide\.html">使い方ガイド<\/a>/);
+  assert.match(read("styles.css"), /\.site-header nav \{ display: flex; gap: 16px; \}/, "ヘッダーのリンクは 2 つ並ぶ");
 });

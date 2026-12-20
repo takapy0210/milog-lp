@@ -90,6 +90,7 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .wordmark-ilog { stroke-width: 41.08; }
 .wordmark-eye { fill: var(--bg); }
 .wordmark-dot { fill: var(--rec); }
+.site-header nav { display: flex; gap: 16px; }
 .site-header nav a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 4px; }
 
 .site-footer { border-top: 1px solid var(--border); padding-block: 32px 48px; }
@@ -317,9 +318,14 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
 .film-save svg { width: 16px; height: 16px; }
 .film-arrow { display: grid; place-items: center; color: var(--text-muted); }
 .film-arrow svg { width: 24px; height: 24px; rotate: 90deg; }
-.film-points { display: grid; column-gap: 32px; }
-.film-points > li { display: grid; gap: 4px; align-content: start; padding-block: 20px 24px; border-top: 1px solid var(--border); }
-.film-points p { color: var(--text-muted); font-size: 15px; }
+.film-points, .guide-points { display: grid; column-gap: 32px; }
+.film-points > li, .guide-points > li { display: grid; gap: 4px; align-content: start; padding-block: 20px 24px; border-top: 1px solid var(--border); }
+.film-points p, .guide-points p { color: var(--text-muted); font-size: 15px; }
+/* 使い方(guide.html): 冒頭の見出しと、スマホの絵の横に説明を並べる節。丸い飾りが横にはみ出しても横スクロールを出さない */
+.guide-head { display: grid; gap: 16px; }
+.guide-head h1 { font-size: clamp(28px, 5vw, 40px); }
+.guide-split { display: grid; gap: 32px; align-items: center; }
+#find { overflow-x: clip; }
 .closing > .wrap { justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); border-radius: 40px; padding: 48px 24px 56px; }
 .closing .mascot { --eye: var(--surface); }
 
@@ -347,8 +353,8 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
   .rows { gap: 10px; }
   .rows > .card { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px; padding: 16px; border-radius: var(--r-md); }
   .rows > .card > :first-child { grid-row: span 2; }
-  .rows > .card p, .timeline-step p, .feature-list p, .film-points p { font-size: 14px; line-height: 1.6; }
-  .film-points > li { padding-block: 16px 18px; }
+  .rows > .card p, .timeline-step p, .feature-list p, .film-points p, .guide-points p { font-size: 14px; line-height: 1.6; }
+  .film-points > li, .guide-points > li { padding-block: 16px 18px; }
   /* フィルムの絵は縦に並ぶので、動画は 2 段に減らして短くする */
   .film-clips > :nth-child(n + 7) { display: none; }
   .film-panel { padding: 16px; }
@@ -367,7 +373,10 @@ main, .phone.family { --scene: url("./assets/scenes/family.webp"); }
   /* いちばん長い行「私たちの思い出。」(8字)が左の列に収まる大きさにする。収まらないと右のスマホの絵が押されて細くなる */
   .hero h1 { font-size: clamp(32px, calc((100vw - 80px) * 0.054), 56px); }
   .section { padding-block: 88px; }
+  .grid.pair { grid-template-columns: repeat(2, 1fr); }
   .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .film-points.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .guide-split { grid-template-columns: 0.85fr 1.15fr; gap: 64px; }
   .timeline { grid-template-columns: repeat(4, 1fr); gap: 32px; }
   .timeline-step::before { display: none; }
   .timeline::before { content: ""; position: absolute; border-radius: var(--r-full); left: 22px; right: calc((100% - 96px) / 4 - 22px); top: 20px; bottom: auto; width: auto; height: 4px; background: linear-gradient(to right, var(--text) 0 33.333%, color-mix(in srgb, var(--text) 28%, transparent) 33.333%); }

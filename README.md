@@ -3,6 +3,7 @@
 milog（数秒の動画を、みんなで探せる思い出にする動画ログアプリ）の紹介サイト。GitHub Pages で配信する。
 
 - 紹介: https://takapy0210.github.io/milog-lp/
+- 使い方: https://takapy0210.github.io/milog-lp/guide.html
 - サポート: https://takapy0210.github.io/milog-lp/support.html
 - プライバシーポリシー: https://takapy0210.github.io/milog-lp/privacy.html
 - 利用規約: https://takapy0210.github.io/milog-lp/terms.html（アプリの設定画面とはじめる画面からリンクしている。URL はアプリの `apps/mobile/src/lib/siteLinks.ts`）
@@ -24,16 +25,17 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 
 | やりたいこと | 直す場所 |
 |---|---|
-| 問い合わせフォーム・TestFlight の URL を変える | `site.js` の `contactFormUrl`・`testflightUrl` と、各ページのリンクの `href` を一緒に直す（リンクはスクリプトなしで押せるよう HTML に直接書いている。食い違いはテストが落とす）。問い合わせのボタンはサポート・プライバシーポリシー・利用規約、TestFlight のボタンはトップのヒーロー・入れ方・締めの 3 か所。TestFlight の URL を変えたら、QR コード（`assets/testflight-qr.svg`）も `swift dev/make-qr.swift <新しい URL> > assets/testflight-qr.svg` で作り直す |
+| 問い合わせフォーム・TestFlight の URL を変える | `site.js` の `contactFormUrl`・`testflightUrl` と、各ページのリンクの `href` を一緒に直す（リンクはスクリプトなしで押せるよう HTML に直接書いている。食い違いはテストが落とす）。問い合わせのボタンはサポート・プライバシーポリシー・利用規約、TestFlight のボタンはトップのヒーロー・入れ方・締めの 3 か所と、使い方のページの「はじめ方」。TestFlight の URL を変えたら、QR コード（`assets/testflight-qr.svg`）も `swift dev/make-qr.swift <新しい URL> > assets/testflight-qr.svg` で作り直す |
 | PC 向けの TestFlight の QR コード | PC（幅 720px 以上でマウスのとき）だけ、ヒーローの「QRコードで開く」（`<details>`。押すと QR の板が開く）と、ベータ版の節のボタンの横に QR を出す（スマホではボタンを押せば開けるので出さない。2026-12-17）。QR は外部のサービスやライブラリを使わず、macOS の CoreImage で作った SVG（`dev/make-qr.swift`）。作り直したら、画像にして iPhone のカメラで読めることを確かめる |
 | 文言を直す | 各 HTML を直接 |
+| 使い方のページ（`guide.html`）を直す | 中身は、使い方のスライド（claude.ai の「milogの使い方」。流れ → ログを作って招待 → 撮って送る → 見返す・さがす → フィルム → はじめ方）と同じ。片方を直したら、もう片方も直す（2026-12-20 に追加）。書いてある手順と数字（ホームの「＋」、ログの右上の「…」、12人、最大10秒、フィルムで選ぶのは期間とタグ）はテストが見るので、アプリが変わったらテストと一緒に直す。スマホの絵とフィルムの絵は、`index.html` の子育ての案だけを写したもの（切り替えは無い）。トップの絵を直したら、こちらも写し直す。写真は `.scenes` の中に置かないと当たらない |
 | 色や余白を直す | `styles.css` の先頭の変数（アプリの `tokens.ts` と合わせる） |
-| ロゴ（アプリアイコン）を差し替える | ヘッダーの「milog」は、アプリのホームの左上と同じワードマークを 4 ページに直接書いている（座標はアプリの `apps/mobile/src/components/brand/paths.ts` の `WORDMARK`、色は `styles.css` の `.wordmark`）。図案を変えたらここも直す。`assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`icon-180.png`（ホーム画面に追加したときのアイコン）はアプリのアイコンと同じ形にするため、アプリの `apps/mobile/assets/images/icon.png` を `sips -z 180 180` で縮めて作る（2026-12-15 から。アプリのアイコンは m とシークバーだけ）。ワードマークを変えたら `dev/og.html` にも写し、`og.png` を作り直す（下の行） |
+| ロゴ（アプリアイコン）を差し替える | ヘッダーの「milog」は、アプリのホームの左上と同じワードマークを 5 ページに直接書いている（座標はアプリの `apps/mobile/src/components/brand/paths.ts` の `WORDMARK`、色は `styles.css` の `.wordmark`）。図案を変えたらここも直す。`assets/icon.svg` を置き換え、`assets/mark.svg`（ヘッダーとファビコン用。`icon.svg` の図形から ilog の字だけを外し、m とシークバーを大きく切り出したもの）も同じ図形で作り直す。PNG は画面のスクリーンショットで作る: `dev/mark.html` を 32px で `favicon-32.png`、`icon-180.png`（ホーム画面に追加したときのアイコン）はアプリのアイコンと同じ形にするため、アプリの `apps/mobile/assets/images/icon.png` を `sips -z 180 180` で縮めて作る（2026-12-15 から。アプリのアイコンは m とシークバーだけ）。ワードマークを変えたら `dev/og.html` にも写し、`og.png` を作り直す（下の行） |
 | キャッチコピーを変える | `index.html` の `<title>`・description・og・見出しと、`dev/og.html`（`og.png` も作り直す） |
-| OGP 画像（`assets/og.png`）を作り直す | PC で開いたトップのヒーローと同じ組み立て（左にワードマークと見出し、右にスマホの絵と丸い飾り）を、サイトのライトモードで 1200×630 に収めたもの（ハレの日の明るいアプリなので、軽やかなライトにする。2026-12-17）。元は `dev/og.html` で、色と部品は `styles.css` をそのまま読み、ワードマーク・見出し・スマホの絵（「子育て」）は `index.html` と同じマークアップを写している（ヘッダーやヒーローを直したら、こちらも写し直す）。ここで決めているのは大きさと置き場所だけ（見出しはリンクのプレビューで小さく出ても読めるようサイトより大きく、スマホの絵は 300px 幅の部品をそのまま拡大し、下は切れてよい）。動きは止めて、止まったあとの姿で撮る。撮り方: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --blink-settings=preferredColorScheme=1 --virtual-time-budget=5000 --screenshot="$PWD/assets/og.png" "file://$PWD/dev/og.html"`（`preferredColorScheme=1` がライト、`0` がダーク。Mac の設定に関係なくこちらが効く）。撮ったら画像を開いて、崩れ・切れ・書体の抜けが無いことを見る。差し替えたら、SNS や Slack が古い画像を覚えているので、4 ページの `og:image` の `?v=2` の数字を 1 つ上げる |
-| App Store で公開したら | トップの 3 か所の TestFlight のボタン（「iPhoneで無料で試す」）と「入れ方」の節を、ストアへのリンクに置き換える（サポートの「milogを入れるには。」も直す）。ヒーローの「β版のインストール方法」のリンクと、その下の注記「※現在はTestFlightでβ版配信中」も外すか書き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
+| OGP 画像（`assets/og.png`）を作り直す | PC で開いたトップのヒーローと同じ組み立て（左にワードマークと見出し、右にスマホの絵と丸い飾り）を、サイトのライトモードで 1200×630 に収めたもの（ハレの日の明るいアプリなので、軽やかなライトにする。2026-12-17）。元は `dev/og.html` で、色と部品は `styles.css` をそのまま読み、ワードマーク・見出し・スマホの絵（「子育て」）は `index.html` と同じマークアップを写している（ヘッダーやヒーローを直したら、こちらも写し直す）。ここで決めているのは大きさと置き場所だけ（見出しはリンクのプレビューで小さく出ても読めるようサイトより大きく、スマホの絵は 300px 幅の部品をそのまま拡大し、下は切れてよい）。動きは止めて、止まったあとの姿で撮る。撮り方: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --blink-settings=preferredColorScheme=1 --virtual-time-budget=5000 --screenshot="$PWD/assets/og.png" "file://$PWD/dev/og.html"`（`preferredColorScheme=1` がライト、`0` がダーク。Mac の設定に関係なくこちらが効く）。撮ったら画像を開いて、崩れ・切れ・書体の抜けが無いことを見る。差し替えたら、SNS や Slack が古い画像を覚えているので、5 ページの `og:image` の `?v=2` の数字を 1 つ上げる |
+| App Store で公開したら | トップの 3 か所の TestFlight のボタン（「iPhoneで無料で試す」）と「入れ方」の節を、ストアへのリンクに置き換える（サポートの「milogを入れるには。」と、使い方のページの「はじめ方」も直す）。ヒーローの「β版のインストール方法」のリンクと、その下の注記「※現在はTestFlightでβ版配信中」も外すか書き換える。バッジを使うときは Apple が配布する公式の画像を使う（自作しない） |
 
-ヘッダーとフッターは 4 ページに同じ HTML を書いている。直すときは 4 つとも直す。
+ヘッダーとフッターは 5 ページに同じ HTML を書いている。直すときは 5 つとも直す。
 
 ## 有料の機能（milog Plus）を出すとき
 
@@ -47,7 +49,7 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 
 - ~~問い合わせフォームの URL を入れる~~（2026-12-15 に入れた。`site.js` の `contactFormUrl`）。
 - 入れる URL は回答用のもの（`https://forms.gle/…` か `https://docs.google.com/forms/d/…/viewform`）。編集用（`…/edit`）は通らない。
-- アプリの機能や、扱うデータ（集める情報・保存先・共有の範囲・削除）を変えたら、`privacy.html` と `support.html` も直す。利用の条件（使える年齢・料金・禁止事項など）を変えたら `terms.html` も直す。
+- アプリの機能や、扱うデータ（集める情報・保存先・共有の範囲・削除）を変えたら、`privacy.html` と `support.html` も直す。手順や上限（ログの作り方・招待・撮影の長さ・人数・フィルム）を変えたら `guide.html` も直す。利用の条件（使える年齢・料金・禁止事項など）を変えたら `terms.html` も直す。
 - 使える年齢は 13 歳以上（18 歳未満は保護者の同意。milog #61 で決定）。App Store Connect の年齢区分の質問票には事実どおり答え、出た区分が 13+ より低ければ 13+ に上げる。
 
 ## 決まり
@@ -60,6 +62,6 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 - 動きは CSS だけで付け、「視差効果を減らす」設定では止める。入場の動きはヒーローだけで、読み込んだときに一度。スクロールで中身を出す演出・ホバーでの傾き・止まらない繰り返しは使わない（繰り返す動きは回数を決めて、アイコンと同じ姿で止める）。
 - ヒーローのスマホの絵とフィルムの節の写真は `assets/scenes/` の画像（子育て・学園祭・結婚式。架空の人物の 3×3 の 1 枚）から切り出す。案の切り替えは `<main>` の先頭のラジオボタン 1 組で持ち、スクリプトを使わない（ラベルは各節に置き、`#scene-…:checked ~ *` で見る）。
 - 見出しの上に小さなラベルを置かない。絵の下に注記を付けない（画面がイメージである旨はフッターに一度だけ）。例外はヒーローの下の β 版の注記（「※現在はTestFlightでβ版配信中」。2026-12-17 の指定で、左右の列の下の中央に小さく置く）。
-- 4 ページの画面に出る文字（`<title>`・description・og・alt・aria-label を含む）は、日本語と半角の英数字のあいだに空白を入れない（「10秒」「AIが」「iPhoneで」「2026年12月7日」）。英単語どうし（「Expo Push Service」）は空白のまま。例外は入れ方の節の「Apple のテスト配信アプリ」（指定どおり）。検索のことは「言葉」ではなく「テキスト」と書く。どちらもテストが見る。
-- `index.html` の見出しと文は、文節の切れ目に `<wbr>` を入れる（`<main class="phrases">` の中は `<wbr>` でしか折り返さない。`word-break: auto-phrase` は Safari で効かない）。句の中の半角スペースは `&nbsp;`、「」で始まる句は `<span class="nw">` でまとめる（Safari は「の直後でも折り返すため）。確かめるときは Chrome ではなく iPhone の Safari（Simulator でよい）で見る。
+- 5 ページの画面に出る文字（`<title>`・description・og・alt・aria-label を含む）は、日本語と半角の英数字のあいだに空白を入れない（「10秒」「AIが」「iPhoneで」「2026年12月7日」）。英単語どうし（「Expo Push Service」）は空白のまま。例外は入れ方の節の「Apple のテスト配信アプリ」（指定どおり）。検索のことは「言葉」ではなく「テキスト」と書く。どちらもテストが見る。
+- `index.html` と `guide.html` の見出しと文は、文節の切れ目に `<wbr>` を入れる（`<main class="phrases">` の中は `<wbr>` でしか折り返さない。`word-break: auto-phrase` は Safari で効かない）。句の中の半角スペースは `&nbsp;`、「」で始まる句は `<span class="nw">` でまとめる（Safari は「の直後でも折り返すため）。確かめるときは Chrome ではなく iPhone の Safari（Simulator でよい）で見る。
 - 色は `styles.css` の変数の定義行だけに書く。丸い書体は端末に入っているもの（`--font-round`）を使い、フォントのファイルは置かない。
