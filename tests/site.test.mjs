@@ -672,3 +672,34 @@ test("AIに動画を送るかを選べることを、ポリシーとサポート
 test("support.html: 問い合わせの節に id=contact がある(アプリの通報・停止の画面が開く)", () => {
   assert.match(read("support.html"), /<h2 id="contact">問い合わせ<\/h2>/);
 });
+
+// 通報とブロック(アプリ 2026-12)。自動で見つけて除外する仕組みは無いので、あるとは書かない
+test("通報・ブロック・停止を、規約・ポリシー・サポートに同じ内容で書いている", () => {
+  const plain = (page) => read(page).replaceAll("<wbr>", "");
+  const terms = plain("terms.html");
+  for (const phrase of ["AIによる解析（アプリで選べます）", "運営に通報でき", "ブロックできます", "アカウントを使えないようにする", "support.html#contact"]) {
+    assert.ok(terms.includes(phrase), `terms.html に「${phrase}」が無い`);
+  }
+  const privacy = plain("privacy.html");
+  for (const phrase of ["<strong>通報の記録</strong>", "<strong>ブロックの記録</strong>", "通報された動画を確認"]) {
+    assert.ok(privacy.includes(phrase), `privacy.html に「${phrase}」が無い`);
+  }
+  // ほかのログの名前は、そのログのメンバーにだけ出る(アプリ 2026-12-18)
+  assert.ok(!privacy.includes("その動画が入っているほかのログの名前も表示されます"));
+  const support = plain("support.html");
+  for (const phrase of ["<dt>困った動画や人を運営に知らせたい。</dt>", "<dt>特定の人の動画を見たくない。</dt>", "<dt>「このアカウントは停止されています」と出ました。</dt>"]) {
+    assert.ok(support.includes(phrase), `support.html に「${phrase}」が無い`);
+  }
+  for (const page of [terms, privacy, support]) assert.doesNotMatch(page, /自動で(除外|検出|非表示)/);
+});
+
+test("terms.html: 改定は、変える内容と効力が生じる日を前もって知らせる(12条)", () => {
+  const html = read("terms.html").replaceAll("<wbr>", "");
+  assert.match(html, /<h2 id="notice">改定のお知らせ<\/h2>/);
+  assert.match(html, /\d{4}年\d{1,2}月\d{1,2}日に効力が生じます/);
+  assert.match(html, /制定日: 2026年12月12日 \/ 改定日: \d{4}年\d{1,2}月\d{1,2}日（\d{4}年\d{1,2}月\d{1,2}日から適用）/);
+});
+
+test("support.html: メンバーを外す手順が、アプリの行の「…」のメニューに合っている", () => {
+  assert.ok(read("support.html").replaceAll("<wbr>", "").includes("その人の「…」から「ログから外す」"));
+});
