@@ -658,3 +658,13 @@ test("support.html: 機種変更の引き継ぎは id=transfer の節に手順�
   assert.match(css, /\.prose h2\[id\] \{ scroll-margin-top: \d+px; \}/);
   assert.match(css, /\.prose ol \{ list-style: decimal;/);
 });
+
+// 動画を AI に送るかは、送る人が選ぶ(アプリ #195・#196、2026-12-20)。設定の名前はアプリの表示と同じにする
+test("AIに動画を送るかを選べることを、ポリシーとサポートに書いている", () => {
+  const privacy = read("privacy.html").replaceAll("<wbr>", "");
+  assert.match(privacy, /「使わない」を選んだ場合や、プロフィールの「AIでタグを付ける」をオフにしている場合は、動画を送信しません/);
+  assert.match(privacy, /<strong>AIでタグを付けるかの選択<\/strong>/);
+  assert.match(privacy, /<li>ユーザー名、メールアドレス、テーマカラー、AIでタグを付けるかの選択<\/li>/);
+  const support = read("support.html").replaceAll("<wbr>", "");
+  assert.match(support, /<dt>AIに動画を送りたくない。<\/dt>\s*<dd>[^<]*「AIでタグを付ける」をオフ/);
+});
