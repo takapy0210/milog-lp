@@ -353,6 +353,7 @@ test("index.html: ヒーローの絵とフィルムの節は、子育て・学�
       assert.match(part, new RegExp(`<label for="scene-${id}">${label}</label>`), `${where}: ${label}`);
     }
     assert.match(hero, new RegExp(`<figure class="phone ${id} scene-only"`), id);
+    assert.match(film, new RegExp(`<span class="film-name scene-only ${id}">[^<]+</span>`), `${id} の名前`);
     assert.match(film, new RegExp(`<span class="film-date scene-only ${id}">`), `${id} の期間`);
     assert.match(film, new RegExp(`<span class="film-tags scene-only ${id}">`), `${id} のタグ`);
     assert.match(film, new RegExp(`<span class="film-out scene-only ${id}">`), `${id} のフィルム`);
@@ -522,6 +523,8 @@ test("index.html: フィルムの節に、期間やタグを選んで・みん�
   assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
   // フィルムを作るときに選ぶのは期間とタグだけ(向きを選ぶのは保存のとき。アプリに合わせる)
   assert.ok(!film.includes("向き") && !film.includes("film-seg"), "絵に「向き」を出さない");
+  // 欄の並びはアプリの「フィルムを作る」と同じ(名前 → 期間 → タグ)
+  assert.deepEqual([...film.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"]);
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
   assert.ok(!html.includes("一本"), "「一本」ではなく「1本」と書く");
   // 説明は 1 つにまとめる(縦横の保存・直近1週間は書かない)
@@ -758,6 +761,8 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   }
   const flowFig = read("guide.html").match(/<div class="film-flow"[\s\S]*?<ul class="film-points/)?.[0] ?? "";
   assert.ok(flowFig && !flowFig.includes("向き"), "絵に「向き」を出さない");
+  assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"], "欄の並びはアプリと同じ");
+  assert.match(flowFig, /<span class="film-name">[^<]+<\/span>/);
   // 入れ方は TestFlight。ユーザー名だけで始められる
   const start = section("start");
   const tf = `<a class="button" href="${SITE.testflightUrl}" target="_blank" rel="noopener">iPhoneで無料で試す</a>`;
