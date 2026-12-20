@@ -116,9 +116,9 @@ test("privacy.html: 削除しても残ること・保存している項目・共
   }
 });
 
-test("support.html: 通知欄はベルから開き、通知を切っていても載り、開くと数字が消える", () => {
+test("support.html: 通知欄は下のタブのベル(お知らせ)から開き、通知を切っていても載り、開くと数字が消える", () => {
   const html = read("support.html");
-  for (const phrase of ["ベルを押すと、通知欄が開きます", "通知をオフにしていても", "数字は消えます"]) {
+  for (const phrase of ["画面の下のタブにあるベル（お知らせ）を押すと、通知欄が開きます", "通知をオフにしていても", "数字は消えます"]) {
     assert.ok(html.includes(phrase), `「${phrase}」の説明が無い`);
   }
 });
