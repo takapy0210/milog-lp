@@ -511,6 +511,8 @@ test("index.html: フィルムの節に、期間やタグを選んで・みん�
   // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 1本のフィルム
   assert.match(film, /<div class="film-flow"/);
   assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
+  // フィルムを作るときに選ぶのは期間とタグだけ(向きを選ぶのは保存のとき。アプリに合わせる)
+  assert.ok(!film.includes("向き") && !film.includes("film-seg"), "絵に「向き」を出さない");
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
   assert.ok(!html.includes("一本"), "「一本」ではなく「1本」と書く");
   // 説明は 1 つにまとめる(縦横の保存・直近1週間は書かない)
