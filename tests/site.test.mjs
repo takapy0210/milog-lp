@@ -643,6 +643,19 @@ test("index.html: PC ではヒーローに「QRコードで開く」、ベータ
   assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-pop \{ display: block;/, "PC(マウスで見る幅の広い画面)だけ出す");
 });
 
+// スマホの画面を人に見せて「ここから入れてみて」と言えるよう、スマホでもページのいちばん下に QR を出す(2026-12-21)
+test("index.html: 締めの節のボタンの下に、スマホだけ QR を出す(PC は上のベータ版の節に出ているので出さない)", () => {
+  const html = read("index.html");
+  const closing = html.match(/<section class="section closing">[\s\S]*?<\/section>/)?.[0] ?? "";
+  const qr = closing.match(/<div class="qr-share">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  assert.ok(qr.includes('<img src="assets/testflight-qr.svg" width="148" height="148" alt="TestFlightの招待リンクのQRコード">'), "締めの節の QR");
+  assert.match(qr.replaceAll("<wbr>", ""), /この画面を見せて、iPhoneのカメラで読み取ってもらうと、TestFlightの案内が開きます。/);
+  assert.ok(closing.indexOf("iPhoneで無料で試す") < closing.indexOf('class="qr-share"'), "ボタンの下");
+  const css = read("styles.css");
+  assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-share \{ display: none; \}/, "PC では出さない");
+  assert.doesNotMatch(css, /\.qr-pop, \.qr-card, \.qr-share \{ display: none; \}/, "スマホでは出す");
+});
+
 // アプリのサムネイルの長押しメニュー(タグを編集・端末に保存・動画を削除。アプリ #139、2026-12-17)をサポートにも書く
 test("support.html: タグの編集と削除は、「…」とサムネイルの長押しのメニューの両方から", () => {
   const html = read("support.html").replaceAll("<wbr>", "");
