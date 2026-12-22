@@ -315,35 +315,33 @@ test("index.html・guide.html: 見出しの上に小さなラベル(eyebrow)を�
   }
 });
 
-test("index.html: スマホの絵は、上でフィルムが流れ、下に撮った動画が 3 列で並び、みんなで共有していると分かる", () => {
+test("index.html: ヒーローの絵は、テーマごとの主役がスマホから飛び出す画像(説明を付け、選んでいないものは後から読む)", () => {
   const html = read("index.html");
-  const phones = html.match(/<figure class="phone [\w-]+ scene-only"[\s\S]*?<\/figure>/g) ?? [];
-  assert.equal(phones.length, 3, "子育て・学園祭・結婚式の 3 つ");
-  for (const phone of phones) {
-    const player = phone.match(/<div class="phone-player">[\s\S]*?<\/div>/)?.[0] ?? "";
-    assert.ok(player.includes('<span class="player-pill">') && player.includes('<span class="player-reel">'), "流れるフィルム");
-    assert.ok(phone.includes("3人で共有"), "共有している人数");
-    const thumbs = phone.match(/<span class="thumb shot\d tone-\w+">[\s\S]*?<\/span><\/span>/g) ?? [];
-    assert.equal(thumbs.length, 9, "3 列で 3 段");
-    const who = new Set();
-    for (const t of thumbs) {
-      assert.match(t, /<span class="thumb-day">[^<]+<\/span>/, "撮った日か時刻");
-      who.add(t.match(/<span class="thumb-who tone-\w+">([a-z]+)<\/span>/)?.[1]);
-    }
-    assert.equal(who.size, 3, "3 人がそれぞれ撮った動画");
+  const arts = [...html.matchAll(/<figure class="hero-art (\w+) scene-only tint-\w+"><img src="\.\/assets\/hero\/(\w+)\.webp" width="(\d+)" height="(\d+)" alt="([^"]+)"( loading="lazy")?><\/figure>/g)];
+  assert.deepEqual(arts.map((m) => m[1]), ["family", "pet", "wedding", "festival"]);
+  for (const [i, [, id, file, width, height, alt, lazy]] of arts.entries()) {
+    assert.equal(file, id);
+    assert.ok(alt.length > 10, `${id} の説明`);
+    // 読み込んだときに高さが変わらないよう、画像と同じ大きさを書く(WebP の VP8X ヘッダーから読む)
+    const data = readFileSync(join(root, "assets", "hero", `${id}.webp`));
+    assert.equal(data.toString("latin1", 12, 16), "VP8X", "背景が透ける");
+    assert.deepEqual([Number(width), Number(height)], [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1], id);
+    assert.equal(Boolean(lazy), i > 0, "はじめに見える 1 枚だけをすぐ読む");
   }
-  assert.match(read("styles.css"), /\.phone-grid \{[^}]*grid-template-columns: repeat\(3, 1fr\);/);
+  const css = read("styles.css");
+  assert.match(css, /\.hero-art::before \{[^}]*background: var\(--tint\);/, "後ろの丸はテーマの色");
+  assert.match(css, /\.phone-grid \{[^}]*grid-template-columns: repeat\(3, 1fr\);/);
   // スマホのブラウザでも絵の全体を見せる(下をぼかして切らない)
-  assert.doesNotMatch(read("styles.css"), /\.phone-screen \{[^}]*mask-image/);
+  assert.doesNotMatch(css, /\.(?:phone-screen|hero-art) [^}]*mask-image/);
 });
 
-test("index.html: ヒーローの絵とフィルムの節は、子育て・学園祭・結婚式をスクリプトなしで一緒に切り替えられる", () => {
+test("index.html: ヒーローの絵とフィルムの節は、子育て・ペット・結婚式・文化祭をスクリプトなしで一緒に切り替えられる", () => {
   const html = read("index.html");
   const css = read("styles.css");
   const main = html.match(/<main class="phrases">[\s\S]*<\/main>/)?.[0] ?? "";
-  const names = { family: "子育て", festival: "学園祭", wedding: "結婚式" };
+  const names = { family: "子育て", pet: "ペット", wedding: "結婚式", festival: "文化祭" };
   // 選んでいる案は <main> の先頭のラジオボタン 1 組だけで持ち、後ろの節すべてが兄弟セレクタで見る
-  assert.match(main, /^<main class="phrases">\s*<input class="scene-input" type="radio" name="scene" id="scene-family" checked>\s*<input class="scene-input" type="radio" name="scene" id="scene-festival">\s*<input class="scene-input" type="radio" name="scene" id="scene-wedding">/);
+  assert.match(main, /^<main class="phrases">\s*<input class="scene-input" type="radio" name="scene" id="scene-family" checked>\s*<input class="scene-input" type="radio" name="scene" id="scene-pet">\s*<input class="scene-input" type="radio" name="scene" id="scene-wedding">\s*<input class="scene-input" type="radio" name="scene" id="scene-festival">/);
   // ラベルを押してもページが飛ばないように、ラジオボタンは画面に固定しておく
   assert.match(css, /\.scene-input \{[^}]*position: fixed;/);
   const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
@@ -352,7 +350,7 @@ test("index.html: ヒーローの絵とフィルムの節は、子育て・学�
     for (const [where, part] of [["ヒーロー", hero], ["フィルムの節", film]]) {
       assert.match(part, new RegExp(`<label for="scene-${id}">${label}</label>`), `${where}: ${label}`);
     }
-    assert.match(hero, new RegExp(`<figure class="phone ${id} scene-only"`), id);
+    assert.match(hero, new RegExp(`<figure class="hero-art ${id} scene-only`), id);
     assert.match(film, new RegExp(`<span class="film-name scene-only ${id}">[^<]+</span>`), `${id} の名前`);
     assert.match(film, new RegExp(`<span class="film-date scene-only ${id}">`), `${id} の期間`);
     assert.match(film, new RegExp(`<span class="film-tags scene-only ${id}">`), `${id} のタグ`);
@@ -398,7 +396,7 @@ test("styles.css: 締めのパネルは、ライトが白・ダークが黒(カ�
 test("スマホ幅では縦を詰める: 入れ方の手順は横並びの行、ログの例は横に送る列", () => {
   const html = read("index.html");
   assert.match(html, /<ol class="grid cols-3 steps rows">/);
-  assert.match(html, /<ul class="grid cols-3 scroller">/);
+  assert.match(html, /<ul class="grid pair scroller">/);
   const css = read("styles.css");
   const at = css.indexOf("@media (max-width: 719px)");
   assert.ok(at > 0);
@@ -537,12 +535,14 @@ test("index.html: ログの節は「私たちごとに、動画のログをつ�
   const html = read("index.html").replaceAll("<wbr>", "");
   const logs = html.match(/<section class="section" id="logs">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(logs, /<h2>私たちごとに、動画のログをつくる<\/h2>/);
-  assert.match(logs, /<ul class="grid cols-3 scroller">/, "ログの例");
-  const cards = [...logs.matchAll(/<li class="card tint-\w+"><h3>([^<]+)<\/h3><p>([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(cards.map(([name]) => name), ["こども", "ふたり", "結婚式", "ペット", "サークル", "ライフイベント"]);
-  assert.deepEqual(cards.at(4), ["サークル", "大学祭の準備から打ち上げまでを1本の動画に。"]);
-  assert.deepEqual(cards.at(5), ["ライフイベント", "人生のひとこまを、一生の宝物に。"]);
-  for (const tag of ["# 修学旅行", "# 卒業式", "# 忘年会"]) assert.ok(logs.includes(`<span class="chip tone-sky">${tag}</span>`), tag);
+  assert.match(logs, /<ul class="grid pair scroller">/, "ログの例");
+  const cards = [...logs.matchAll(/<li class="card photo-card tint-\w+"><img src="\.\/assets\/photos\/(\w+)\.webp" width="1200" height="800" alt="([^"]+)" loading="lazy"><h3>([^<]+)<\/h3><p>([^<]+)<\/p>/g)];
+  assert.deepEqual(cards.map((m) => [m[1], m[3]]), [["family", "こども"], ["pet", "ペット"], ["wedding", "結婚式"], ["festival", "文化祭"]]);
+  for (const [, id, alt] of cards) {
+    assert.ok(statSync(new URL(`../assets/photos/${id}.webp`, import.meta.url)).size > 0, `${id}.webp`);
+    assert.match(alt, /スマホで撮/, "同じ瞬間をみんなで撮っている写真");
+  }
+  assert.equal(cards.at(3)[4], "準備から打ち上げまでを1本の動画に。");
   // 共有のしかたはカードにせず、説明の文にする
   assert.doesNotMatch(logs, /class="grid cols-2/);
   assert.ok(logs.replace("OK。<br>", "OK。").includes("<p class=\"lead\">招待コードひとつで、同じログに参加できます。動画を撮っても、見るだけでもOK。離れて暮らす家族にも、子どもの何気ない日常を届けられます。</p>"));
