@@ -656,6 +656,19 @@ test("index.html: 締めの節のボタンの下に、スマホだけ QR を出�
   assert.doesNotMatch(css, /\.qr-pop, \.qr-card, \.qr-share \{ display: none; \}/, "スマホでは出す");
 });
 
+// 指標のもとになる記録を、1日1回 BigQuery に写す(アプリの docs/superpowers/specs/2026-12-23-milog-bigquery-export-design.md)
+test("privacy.html: 集計のための写しに入れるもの・入れないもの・消えるまでの日数を書く", () => {
+  const html = read("privacy.html").replaceAll("<wbr>", "");
+  for (const phrase of [
+    "集計のための写し",
+    "BigQuery",
+    "ユーザー名、メールアドレス、ログの名前、動画、キャプション、タグは入れません",
+    "最長9日間",
+  ]) {
+    assert.ok(html.includes(phrase), `privacy に「${phrase}」`);
+  }
+});
+
 // アプリのサムネイルの長押しメニュー(タグを編集・端末に保存・動画を削除。アプリ #139、2026-12-17)をサポートにも書く
 test("support.html: タグの編集と削除は、「…」とサムネイルの長押しのメニューの両方から", () => {
   const html = read("support.html").replaceAll("<wbr>", "");
