@@ -1,6 +1,6 @@
-// TestFlight の招待リンクの QR コード(assets/testflight-qr.svg)を作る。外部のサービスやライブラリは使わず、macOS の CoreImage で作る。
-// 使い方: swift dev/make-qr.swift https://testflight.apple.com/join/xxxx > assets/testflight-qr.svg
-// URL を変えたら作り直す(tests/site.test.mjs が site.js の testflightUrl と SVG の data-url の食い違いを落とす)。
+// App Store の milog のページの QR コード(assets/app-store-qr.svg)を作る。外部のサービスやライブラリは使わず、macOS の CoreImage で作る。
+// 使い方: swift dev/make-qr.swift https://apps.apple.com/jp/app/id6843539352 > assets/app-store-qr.svg
+// URL を変えたら作り直す(tests/site.test.mjs が site.js の appStoreQrUrl と SVG の data-url の食い違いを落とす)。
 import CoreImage
 import Foundation
 

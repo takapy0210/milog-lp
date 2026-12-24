@@ -146,7 +146,7 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .hero-actions { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
 .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
 .cta-row p { margin: 0; }
-/* PC で見ている人向けの TestFlight の QR コード。スマホでは押せば開けるので出さない(PC の幅とマウスのときだけ下の @media で出す)。スマホでは締めの節の .qr-share だけ出す */
+/* PC で見ている人向けの App Store の QR コード。スマホでは押せば開けるので出さない(PC の幅とマウスのときだけ下の @media で出す)。スマホでは締めの節の .qr-share だけ出す */
 .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .button-ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
 .button-ghost:hover { background: var(--surface-alt); }
@@ -161,14 +161,12 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .qr-card { margin: 0; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
 .qr-card img { width: 112px; height: 112px; }
 .qr-card p { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
-/* 締めの節の QR。スマホの画面を人に見せて読み取ってもらう用なので、スマホだけ出す(PC はすぐ上のベータ版の節に出ている。2026-12-21) */
+/* 締めの節の QR。スマホの画面を人に見せて読み取ってもらう用なので、スマホだけ出す(PC はすぐ上の入れ方の節に出ている。2026-12-21) */
 .qr-share { display: grid; gap: 10px; justify-items: center; margin-top: 8px; }
 .qr-share img { border-radius: 8px; border: 1px solid var(--border); }
 .qr-share p { margin: 0; max-width: 22em; }
 @keyframes qr-in { from { opacity: 0; transform: scale(0.96); } }
 .hero { overflow-x: clip; }
-/* β版の注記: ヒーローの下、中央に小さく */
-.hero-note { justify-self: center; text-align: center; }
 .marker { background: linear-gradient(transparent 64%, var(--marker) 64% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* 生きもの(アイコンの m)。図形は assets/icon.svg と同じで、目は置き場所の地の色(--eye)で抜く */
@@ -356,7 +354,7 @@ main { --scene: url("./assets/scenes/family.webp"); }
   .hero-head h1 { min-width: 0; }
   .hero h1 { font-size: clamp(20px, calc((100vw - 130px) / 8.6), 30px); }
   .hero .lead { line-height: 1.7; }
-  .hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+  .hero-actions { gap: 8px; margin-top: 2px; }
   .hero-actions .button { flex: none; min-height: 44px; padding: 0 20px; font-size: 15px; }
   /* スマホの絵は全体を見せる(どんなアプリか一目で分かるように) */
   .phone { width: min(100%, 272px); }
@@ -384,7 +382,6 @@ main { --scene: url("./assets/scenes/family.webp"); }
 
 @media (min-width: 720px) {
   .hero > .wrap { grid-template-columns: 1.15fr 0.85fr; }
-  .hero-note { grid-column: 1 / -1; }
   /* いちばん長い行「私たちの思い出。」(8字)が左の列に収まる大きさにする。収まらないと右のスマホの絵が押されて細くなる */
   .hero h1 { font-size: clamp(32px, calc((100vw - 80px) * 0.054), 56px); }
   .section { padding-block: 88px; }
@@ -404,11 +401,10 @@ main { --scene: url("./assets/scenes/family.webp"); }
 
 /* 入場の動きはヒーローだけ、読み込んだときに一度 */
 @keyframes enter { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
-.hero-copy > *, .hero .scenes, .hero-note { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-copy > *, .hero .scenes { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
 .hero-copy > :nth-child(3) { animation-delay: 0.16s; }
 .hero .scenes { animation-delay: 0.24s; }
-.hero-note { animation-delay: 0.32s; }
 
 @media (min-width: 720px) and (hover: hover) and (pointer: fine) {
   .qr-pop { display: block; }

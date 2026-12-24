@@ -73,11 +73,8 @@ for (const page of pages) {
 test(`${pages.join("・")}: 日本語と半角の英数字のあいだに空白を入れず、「言葉」ではなく「テキスト」と書く`, () => {
   const JP = "\\u3000-\\u303F\\u3040-\\u309F\\u30A0-\\u30FF\\u4E00-\\u9FFF\\uFF00-\\uFFEF";
   const gap = new RegExp(`[${JP}](?:\\s|&nbsp;)+[A-Za-z0-9]|[A-Za-z0-9](?:\\s|&nbsp;)+[${JP}]`);
-  // 「Apple の テスト配信アプリ」はユーザーの指定どおり(2026-12-17)
-  const allowed = ["Apple&nbsp;の<wbr>テスト配信"];
   for (const page of pages) {
-    let html = read(page);
-    for (const a of allowed) html = html.replaceAll(a, "");
+    const html = read(page);
     // 画面に出る文字(タグの外)と、読み上げ・検索に出る属性の値を見る
     const texts = [...html.matchAll(/>([^<]+)</g)].map((m) => m[1]);
     const attrs = [...html.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]);
@@ -90,7 +87,8 @@ test(`${pages.join("・")}: 日本語と半角の英数字のあいだに空白�
 
 test("index.html・guide.html: 未実装の機能を告知しない", () => {
   for (const page of phrasePages) {
-    const html = read(page).replaceAll("&nbsp;", " ");
+    // ストアの URL にはアプリ名の「vlog」が入るが、画面には出ない
+    const html = read(page).replaceAll("&nbsp;", " ").replaceAll(SITE.appStoreUrl, "");
     for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "リール", "今週"]) {
       assert.ok(!html.includes(word), `${page}: 「${word}」は載せない`);
     }
@@ -127,6 +125,8 @@ test("support.html: 1つのログの人数の上限はアプリと同じ12人", 
   assert.match(read("support.html"), /作った人を含めて12人まで/);
 });
 
+const require = createRequire(import.meta.url);
+const { SITE, contactHref, appStoreHref } = require("../site.js");
 const FORM_LINK = (url) => `<a class="button" href="${url}" target="_blank" rel="noopener">問い合わせフォームを開く</a>`;
 
 test("問い合わせ欄(サポート・プライバシーポリシー・利用規約)は、Google フォームを開くボタン", () => {
@@ -140,22 +140,30 @@ test("問い合わせ欄(サポート・プライバシーポリシー・利用�
 test("外へのリンクは site.js の URL と同じ・新しいタブで開き opener を渡さない", () => {
   for (const page of pages) {
     for (const m of read(page).matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)) {
-      assert.ok([SITE.contactFormUrl, SITE.testflightUrl].includes(m[1]), `${page}: ${m[1]}`);
+      assert.ok([SITE.contactFormUrl, SITE.appStoreUrl].includes(m[1]), `${page}: ${m[1]}`);
       assert.match(m[0], /target="_blank" rel="noopener"/, m[0]);
     }
   }
 });
 
-test("index.html: TestFlight で入れられることを、ヒーロー・入れ方・締めの3か所で示す", () => {
+const STORE_BUTTON = `<a class="button" href="${SITE.appStoreUrl}" target="_blank" rel="noopener">App Storeからダウンロード</a>`;
+const STORE_QR = '<img src="assets/app-store-qr.svg" width="148" height="148" alt="App Storeのmilogのページを開くQRコード">';
+
+// 2026-12-25 に App Store で公開した。それまでの TestFlight・β版の案内を残さない
+test("どのページにも、TestFlight とベータ版の案内が残っていない", () => {
+  for (const page of pages) {
+    assert.doesNotMatch(read(page).replaceAll("<wbr>", ""), /testflight|ベータ|β版|先行公開/i, page);
+  }
+});
+
+test("index.html: App Store から入れられることを、ヒーロー・入れ方・締めの3か所で示す", () => {
   const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
-  const tf = `<a class="button" href="${SITE.testflightUrl}" target="_blank" rel="noopener">iPhoneで無料で試す</a>`;
-  assert.equal(html.split(tf).length - 1, 3);
-  assert.ok(!html.includes("近日公開"), "もう入れられる");
+  assert.equal(html.split(STORE_BUTTON).length - 1, 3);
   const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.ok(hero.includes(tf) && hero.includes('href="#install"'), "ヒーローにボタンと入れ方への導線");
+  assert.ok(hero.includes(STORE_BUTTON), "ヒーローにボタン");
   const install = html.match(/<section class="section" id="install">[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(install.replaceAll("<wbr>", ""), /<h2>ベータ版を先行公開中<\/h2>/);
-  for (const phrase of ["ベータ版", "無料", "TestFlightからインストール", "iOS 16.4以降", "ユーザー名だけで始められます", "問い合わせフォーム"]) {
+  assert.match(install, /<h2>App Storeで配信中<\/h2>/);
+  for (const phrase of ["無料", "iOS 16.4以降", "「入手」", "ユーザー名だけで始められます", "問い合わせフォーム"]) {
     assert.ok(install.includes(phrase), `入れ方の節に「${phrase}」`);
   }
 });
@@ -177,8 +185,6 @@ test("styles.css: 色の直値は変数の定義行だけ・外部を読み込�
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-const require = createRequire(import.meta.url);
-const { SITE, contactHref, testflightHref } = require("../site.js");
 
 test("contactHref: Google フォームの https URL だけを通す", () => {
   assert.equal(contactHref("https://docs.google.com/forms/d/e/abc123/viewform"), "https://docs.google.com/forms/d/e/abc123/viewform");
@@ -198,11 +204,13 @@ test("contactHref: Google フォームの https URL だけを通す", () => {
   }
 });
 
-test("site.js の URL は、Google フォームの回答用と TestFlight の公開リンク", () => {
+test("site.js の URL は、Google フォームの回答用と App Store の milog のページ", () => {
   assert.equal(contactHref(SITE.contactFormUrl), SITE.contactFormUrl);
-  assert.equal(testflightHref(SITE.testflightUrl), SITE.testflightUrl);
-  for (const bad of ["", "http://testflight.apple.com/join/abc", "https://testflight.apple.com/v1/app/1", "https://testflight.apple.com.evil.example/join/abc", "https://testflight.apple.com/join/a?x=1"]) {
-    assert.equal(testflightHref(bad), null, bad);
+  assert.equal(appStoreHref(SITE.appStoreUrl), SITE.appStoreUrl);
+  assert.equal(appStoreHref(SITE.appStoreQrUrl), SITE.appStoreQrUrl);
+  for (const bad of ["", "http://apps.apple.com/jp/app/id6843539352", "https://apps.apple.com/jp/app/id1", "https://apps.apple.com.evil.example/jp/app/id6843539352",
+    "https://apps.apple.com/jp/app/id6843539352?x=1", "https://apps.apple.com/jp/developer/id6843539352"]) {
+    assert.equal(appStoreHref(bad), null, bad);
   }
 });
 
@@ -365,18 +373,13 @@ test("index.html: ヒーローの絵とフィルムの節は、子育て・ペ�
   assert.equal(clips.length, 9);
 });
 
-test("index.html: ヒーローの入れ方へのリンクは「β版のインストール方法」、下にβ版の注記を小さく置き、テーマカラーの説明は置かない", () => {
-  const html = read("index.html");
-  const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(hero.replaceAll("<wbr>", ""), /<a href="#install">β版のインストール方法<\/a>/);
-  // 注記は左右の列の下(スマホの絵と切り替えの下)に、中央寄せの小さな文字で
-  assert.match(hero.replaceAll("<wbr>", ""), /<\/div>\s*<p class="hero-note small muted">※現在はTestFlightでβ版配信中<\/p>\s*<\/div>\s*<\/section>$/);
+test("index.html: ヒーローのボタンの下に、無料であることと対応する iOS を小さく書く", () => {
+  const hero = read("index.html").match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(hero.replaceAll("<wbr>", "").replaceAll("&nbsp;", " "), /<p class="small muted">無料。iOS 16.4以降のiPhoneで使えます。<\/p>/);
+  assert.doesNotMatch(hero, /hero-note/, "β版の注記は外した");
   const css = read("styles.css");
-  assert.match(css, /\.hero-note \{[^}]*justify-self: center;[^}]*text-align: center;/);
-  assert.match(css, /\.hero-note \{ grid-column: 1 \/ -1; \}/, "PC では左右の列をまたぐ");
-  assert.ok(!hero.includes("入れ方"));
-  assert.doesNotMatch(html, /theme-row|swatch/);
-  assert.doesNotMatch(read("styles.css"), /theme-row|swatch/, "使わなくなったスタイルを残さない");
+  assert.doesNotMatch(css, /hero-note/);
+  assert.doesNotMatch(read("index.html") + css, /theme-row|swatch/, "使わなくなったスタイルを残さない");
 });
 
 test("styles.css: 録画の赤は変数で持ち、ライトとダークで変える", () => {
@@ -496,9 +499,9 @@ test("support.html: メンバーを外す・招待コードの作り直し・ロ
   assert.ok(!html.includes("ログの名前を押し"), "ログ名はただの見出し(milog #115)。メニューは右上の「…」");
 });
 
-test("support.html: 入れ方(TestFlight)・感想の送り先・フィルムの保存の選択肢", () => {
+test("support.html: 入れ方(App Store)・感想の送り先・フィルムの保存の選択肢", () => {
   const html = read("support.html");
-  for (const phrase of ["milogを入れるには。", `<a href="${SITE.testflightUrl}" target="_blank" rel="noopener">`, "感想や要望を伝えたい。", "向き（縦・横）", "画質（720p・1080p）"]) {
+  for (const phrase of ["milogを入れるには。", `<a href="${SITE.appStoreUrl}" target="_blank" rel="noopener">`, "感想や要望を伝えたい。", "向き（縦・横）", "画質（720p・1080p）"]) {
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
 });
@@ -619,38 +622,40 @@ test("privacy.html・support.html: 登録の接続元はハッシュで24時間�
   assert.ok(read("support.html").includes("1人1日50本まで"));
 });
 
-// PC で見ている人が、スマホのカメラで TestFlight を開けるように QR コードを出す(2026-12-17)
-test("assets/testflight-qr.svg: TestFlight の招待リンクの QR(リンクを変えたら dev/make-qr.swift で作り直す)", () => {
-  const svg = read("assets/testflight-qr.svg");
+// PC で見ている人が、スマホのカメラで App Store を開けるように QR コードを出す(2026-12-17。2026-12-25 に TestFlight から替えた)
+test("assets/app-store-qr.svg: App Store の milog のページの QR(リンクを変えたら dev/make-qr.swift で作り直す)", () => {
+  const svg = read("assets/app-store-qr.svg");
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.equal(svg.match(/data-url="([^"]+)"/)?.[1], SITE.testflightUrl, "site.js の testflightUrl と同じリンクの QR");
+  assert.equal(svg.match(/data-url="([^"]+)"/)?.[1], SITE.appStoreQrUrl, "site.js の appStoreQrUrl と同じリンクの QR");
+  const id = (url) => url.match(/id(\d+)$/)?.[1];
+  assert.equal(id(SITE.appStoreQrUrl), id(SITE.appStoreUrl), "ボタンと QR は同じアプリ");
+  assert.ok(!existsSync(join(root, "assets/testflight-qr.svg")), "使わなくなった QR を残さない");
   assert.match(svg, /fill="#fff"/, "ダークモードでも読めるよう白い地に黒い点");
   assert.ok(existsSync(join(root, "dev/make-qr.swift")), "作り方を残す");
 });
 
-test("index.html: PC ではヒーローに「QRコードで開く」、ベータ版の節に QR を出し、スマホでは出さない", () => {
+test("index.html: PC ではヒーローに「QRコードで開く」、入れ方の節に QR を出し、スマホでは出さない", () => {
   const html = read("index.html");
-  const img = '<img src="assets/testflight-qr.svg" width="148" height="148" alt="TestFlightの招待リンクのQRコード">';
   const hero = html.match(/<div class="hero-actions">[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
   assert.match(hero, /<details class="qr-pop">\s*<summary class="button button-ghost">QRコードで開く<\/summary>/);
-  assert.ok(hero.includes(img), "ヒーローの QR");
+  assert.ok(hero.includes(STORE_QR), "ヒーローの QR");
   const install = html.match(/<section class="section" id="install">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(install, /<div class="qr-card">/);
-  assert.ok(install.includes(img), "ベータ版の節の QR");
-  assert.match(install.replaceAll("<wbr>", ""), /<p>iPhoneのカメラで読み取ると、<br>TestFlightの案内が開きます。<\/p><\/div>/);
+  assert.ok(install.includes(STORE_QR), "入れ方の節の QR");
+  assert.match(install.replaceAll("<wbr>", "").replaceAll("&nbsp;", " "), /<p>iPhoneのカメラで読み取ると、<br>App Storeが開きます。<\/p><\/div>/);
   const css = read("styles.css");
   assert.match(css, /\.qr-pop, \.qr-card \{ display: none; \}/, "既定(スマホ)では出さない");
   assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-pop \{ display: block;/, "PC(マウスで見る幅の広い画面)だけ出す");
 });
 
 // スマホの画面を人に見せて「ここから入れてみて」と言えるよう、スマホでもページのいちばん下に QR を出す(2026-12-21)
-test("index.html: 締めの節のボタンの下に、スマホだけ QR を出す(PC は上のベータ版の節に出ているので出さない)", () => {
+test("index.html: 締めの節のボタンの下に、スマホだけ QR を出す(PC は上の入れ方の節に出ているので出さない)", () => {
   const html = read("index.html");
   const closing = html.match(/<section class="section closing">[\s\S]*?<\/section>/)?.[0] ?? "";
   const qr = closing.match(/<div class="qr-share">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  assert.ok(qr.includes('<img src="assets/testflight-qr.svg" width="148" height="148" alt="TestFlightの招待リンクのQRコード">'), "締めの節の QR");
-  assert.match(qr.replaceAll("<wbr>", ""), /この画面を見せて、iPhoneのカメラで読み取ってもらうと、TestFlightの案内が開きます。/);
-  assert.ok(closing.indexOf("iPhoneで無料で試す") < closing.indexOf('class="qr-share"'), "ボタンの下");
+  assert.ok(qr.includes(STORE_QR), "締めの節の QR");
+  assert.match(qr.replaceAll("<wbr>", "").replaceAll("&nbsp;", " "), /この画面を見せて、iPhoneのカメラで読み取ってもらうと、App Storeが開きます。/);
+  assert.ok(closing.indexOf("App Storeからダウンロード") < closing.indexOf('class="qr-share"'), "ボタンの下");
   const css = read("styles.css");
   assert.match(css, /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\.qr-share \{ display: none; \}/, "PC では出さない");
   assert.doesNotMatch(css, /\.qr-pop, \.qr-card, \.qr-share \{ display: none; \}/, "スマホでは出す");
@@ -807,14 +812,13 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   assert.ok(flowFig && !flowFig.includes("向き"), "絵に「向き」を出さない");
   assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"], "欄の並びはアプリと同じ");
   assert.match(flowFig, /<span class="film-name">[^<]+<\/span>/);
-  // 入れ方は TestFlight。ユーザー名だけで始められる
+  // 入れ方は App Store。ユーザー名だけで始められる
   const start = section("start");
-  const tf = `<a class="button" href="${SITE.testflightUrl}" target="_blank" rel="noopener">iPhoneで無料で試す</a>`;
-  assert.ok(start.includes(tf), "TestFlight のボタン");
-  for (const phrase of ["TestFlight", "ユーザー名だけで始められます", "無料のベータ版", "iOS 16.4以降"]) {
+  assert.ok(start.includes(STORE_BUTTON), "App Store のボタン");
+  for (const phrase of ["App Storeを開く", "「入手」", "ユーザー名だけで始められます", "無料", "iOS 16.4以降"]) {
     assert.ok(start.includes(phrase), `start に「${phrase}」`);
   }
-  assert.match(start, /<div class="qr-card"><img src="assets\/testflight-qr\.svg"/, "PC では QR も出す");
+  assert.match(start, /<div class="qr-card"><img src="assets\/app-store-qr\.svg"/, "PC では QR も出す");
 });
 
 test("guide.html: スマホの絵とフィルムの絵は、トップと同じ部品をスクリプトなし・切り替えなしで置く", () => {
