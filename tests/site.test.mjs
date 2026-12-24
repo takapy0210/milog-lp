@@ -87,8 +87,7 @@ test(`${pages.join("・")}: 日本語と半角の英数字のあいだに空白�
 
 test("index.html・guide.html: 未実装の機能を告知しない", () => {
   for (const page of phrasePages) {
-    // ストアの URL にはアプリ名の「vlog」が入るが、画面には出ない
-    const html = read(page).replaceAll("&nbsp;", " ").replaceAll(SITE.appStoreUrl, "");
+    const html = read(page).replaceAll("&nbsp;", " ");
     for (const word of ["事前登録", "先行登録", "料金", "プラン", "Plus", "まとめ動画", "ハイライト", "Vlog", "vlog", "¥", "近日追加", "リール", "今週"]) {
       assert.ok(!html.includes(word), `${page}: 「${word}」は載せない`);
     }
@@ -207,9 +206,8 @@ test("contactHref: Google フォームの https URL だけを通す", () => {
 test("site.js の URL は、Google フォームの回答用と App Store の milog のページ", () => {
   assert.equal(contactHref(SITE.contactFormUrl), SITE.contactFormUrl);
   assert.equal(appStoreHref(SITE.appStoreUrl), SITE.appStoreUrl);
-  assert.equal(appStoreHref(SITE.appStoreQrUrl), SITE.appStoreQrUrl);
   for (const bad of ["", "http://apps.apple.com/jp/app/id6843539352", "https://apps.apple.com/jp/app/id1", "https://apps.apple.com.evil.example/jp/app/id6843539352",
-    "https://apps.apple.com/jp/app/id6843539352?x=1", "https://apps.apple.com/jp/developer/id6843539352"]) {
+    "https://apps.apple.com/jp/app/milog/id6843539352", "https://apps.apple.com/jp/app/id6843539352?x=1", "https://apps.apple.com/jp/developer/id6843539352"]) {
     assert.equal(appStoreHref(bad), null, bad);
   }
 });
@@ -454,7 +452,7 @@ test("index.html: 訴求(私が知らない私たちの思い出・それぞれ�
   const h1 = text(html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "");
   assert.equal(h1, "私が知らない、私たちの思い出。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
-  assert.equal(lead, "同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。");
+  assert.equal(lead, "同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。ひとりひとりの思い出を繋げて、みんなの思い出にしませんか？");
   // 説明文(meta description・og:description)もヒーローの文に合わせる
   assert.ok(html.includes('<meta property="og:description" content="家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。">'));
   assert.ok(html.includes('<meta name="description" content="同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が1本のフィルムになり、'));
@@ -626,9 +624,7 @@ test("privacy.html・support.html: 登録の接続元はハッシュで24時間�
 test("assets/app-store-qr.svg: App Store の milog のページの QR(リンクを変えたら dev/make-qr.swift で作り直す)", () => {
   const svg = read("assets/app-store-qr.svg");
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.equal(svg.match(/data-url="([^"]+)"/)?.[1], SITE.appStoreQrUrl, "site.js の appStoreQrUrl と同じリンクの QR");
-  const id = (url) => url.match(/id(\d+)$/)?.[1];
-  assert.equal(id(SITE.appStoreQrUrl), id(SITE.appStoreUrl), "ボタンと QR は同じアプリ");
+  assert.equal(svg.match(/data-url="([^"]+)"/)?.[1], SITE.appStoreUrl, "site.js の appStoreUrl と同じリンクの QR");
   assert.ok(!existsSync(join(root, "assets/testflight-qr.svg")), "使わなくなった QR を残さない");
   assert.match(svg, /fill="#fff"/, "ダークモードでも読めるよう白い地に黒い点");
   assert.ok(existsSync(join(root, "dev/make-qr.swift")), "作り方を残す");

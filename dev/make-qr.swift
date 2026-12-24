@@ -1,6 +1,6 @@
 // App Store の milog のページの QR コード(assets/app-store-qr.svg)を作る。外部のサービスやライブラリは使わず、macOS の CoreImage で作る。
 // 使い方: swift dev/make-qr.swift https://apps.apple.com/jp/app/id6843539352 > assets/app-store-qr.svg
-// URL を変えたら作り直す(tests/site.test.mjs が site.js の appStoreQrUrl と SVG の data-url の食い違いを落とす)。
+// URL を変えたら作り直す(tests/site.test.mjs が site.js の appStoreUrl と SVG の data-url の食い違いを落とす)。
 import CoreImage
 import Foundation
 
