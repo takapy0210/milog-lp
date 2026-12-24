@@ -656,6 +656,35 @@ test("index.html: 締めの節のボタンの下に、スマホだけ QR を出�
   assert.doesNotMatch(css, /\.qr-pop, \.qr-card, \.qr-share \{ display: none; \}/, "スマホでは出す");
 });
 
+// 指標のもとになる記録を、1日1回 BigQuery に写す(アプリの docs/superpowers/specs/2026-12-23-milog-bigquery-export-design.md)
+test("privacy.html: 集計のための写しに入れるもの・入れないもの・消えるまでの日数を書く", () => {
+  const html = read("privacy.html").replaceAll("<wbr>", "");
+  for (const phrase of [
+    "集計のための写し",
+    "BigQuery",
+    "ユーザー名、メールアドレス、ログの名前、動画、キャプション、タグは入れません",
+    "最長9日間",
+  ]) {
+    assert.ok(html.includes(phrase), `privacy に「${phrase}」`);
+  }
+});
+
+// アプリの操作の記録(アプリの docs/superpowers/specs/2026-12-23-milog-usage-events-design.md)。同意は「はじめる」の規約とポリシーで取る
+test("privacy.html・terms.html: アプリの操作の記録と検索したテキスト、止め方、残す期間を書く", () => {
+  const privacy = read("privacy.html").replaceAll("<wbr>", "");
+  for (const phrase of [
+    "アプリの操作の記録",
+    "検索したテキストと、検索した画面",
+    "「利用状況を送る」",
+    "本アプリの提供を終えてから1年",
+    "アプリを使った日とアプリの操作の記録",
+  ]) {
+    assert.ok(privacy.includes(phrase), `privacy に「${phrase}」`);
+  }
+  assert.doesNotMatch(privacy, /時刻は残しません/, "操作の時刻を残すので、使った日の説明と食い違わせない");
+  assert.ok(read("terms.html").replaceAll("<wbr>", "").includes("集める情報（アプリの操作の記録と、検索したテキストを含みます）"));
+});
+
 // アプリのサムネイルの長押しメニュー(タグを編集・端末に保存・動画を削除。アプリ #139、2026-12-17)をサポートにも書く
 test("support.html: タグの編集と削除は、「…」とサムネイルの長押しのメニューの両方から", () => {
   const html = read("support.html").replaceAll("<wbr>", "");
