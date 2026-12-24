@@ -676,12 +676,13 @@ test("privacy.html・terms.html: アプリの操作の記録と検索したテ�
   for (const phrase of [
     "アプリの操作の記録",
     "検索したテキストと、検索した画面",
-    "「利用状況を送る」",
+    "記録を止めたい場合は",
     "本アプリの提供を終えてから1年",
     "アプリを使った日とアプリの操作の記録",
   ]) {
     assert.ok(privacy.includes(phrase), `privacy に「${phrase}」`);
   }
+  assert.doesNotMatch(privacy, /利用状況を送る/, "アプリに止めるスイッチは無い(2026-12-25)");
   assert.doesNotMatch(privacy, /時刻は残しません/, "操作の時刻を残すので、使った日の説明と食い違わせない");
   assert.ok(read("terms.html").replaceAll("<wbr>", "").includes("集める情報（アプリの操作の記録と、検索したテキストを含みます）"));
 });
