@@ -482,10 +482,10 @@ test("index.html・guide.html: 日本語は文節で折り返す(Safari でも�
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
-test("index.html: 節の並びは、ヒーロー → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
+test("index.html: 節の並びは、ヒーロー → 紹介の映像 → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(order, ["hero", "logs", "how", "film", "features", "install", "closing"]);
+  assert.deepEqual(order, ["hero", "movie", "logs", "how", "film", "features", "install", "closing"]);
 });
 
 test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
@@ -504,6 +504,33 @@ test("support.html: 入れ方(App Store)・感想の送り先・フィルムの�
   }
 });
 
+test("index.html: ログの節に、リアクションで反応が届くことを絵つきで書く(アプリ 1.0.1)", () => {
+  const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
+  const logs = html.match(/<section class="section" id="logs">[\s\S]*?<\/section>/)?.[0] ?? "";
+  const react = logs.match(/<div class="react tint-orange">[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+  assert.match(react, /<h3><span class="nw">「かわいい」が、<\/span>すぐ届く<\/h3>/);
+  for (const phrase of ["5つの絵文字", "リアクション"]) assert.ok(react.includes(phrase), phrase);
+  const [, width, height] = react.match(/<img src="\.\/assets\/reaction\.webp" width="(\d+)" height="(\d+)" alt="[^"]{10,}" loading="lazy">/) ?? [];
+  const data = readFileSync(join(root, "assets", "reaction.webp"));
+  assert.equal(data.toString("latin1", 12, 16), "VP8X", "背景が透ける");
+  assert.deepEqual([Number(width), Number(height)], [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]);
+});
+
+test("index.html: 紹介の映像はヒーローのすぐ下に 1 本。押すまで読み込まず、勝手に流さない", () => {
+  const html = read("index.html");
+  const videos = html.match(/<video[^>]*>/g) ?? [];
+  assert.equal(videos.length, 1);
+  const movie = html.match(/<section class="section" id="movie">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(movie.includes(videos[0]));
+  assert.match(movie.replaceAll("<wbr>", ""), /<h2>30秒でわかるmilog<\/h2>/);
+  for (const attr of ["controls", "playsinline", 'preload="none"', 'width="720"', 'height="1280"', 'poster="./assets/movie/poster.webp"', "aria-label="]) {
+    assert.ok(videos[0].includes(attr), attr);
+  }
+  assert.doesNotMatch(videos[0], /autoplay|loop/, "止まらない動きを置かない");
+  assert.ok(statSync(join(root, "assets/movie/poster.webp")).size < 200_000);
+  assert.ok(statSync(join(root, "assets/movie/milog.mp4")).size < 8_000_000, "重くしない");
+});
+
 test("index.html: 最後の呼びかけは「1本の動画から、はじめよう」", () => {
   const html = read("index.html").replaceAll("<wbr>", "");
   assert.match(html, /<h2>1本の動画から、はじめよう<\/h2>/);
@@ -517,19 +544,20 @@ test("index.html: フィルムの節に、期間やタグを選んで・みん�
   for (const phrase of ["<h3>期間やタグを選んで、1本のフィルムに</h3>", "タグで場面を絞り込む", "みんなが撮った動画が撮影順につながり", "1本のフィルムになります"]) {
     assert.ok(film.includes(phrase), `フィルムの節に「${phrase}」`);
   }
-  // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 1本のフィルム
+  // 絵: 3 人が撮った動画 → 期間とタグと曲を選ぶ → 1本のフィルム
   assert.match(film, /<div class="film-flow"/);
   assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
   // フィルムを作るときに選ぶのは期間とタグだけ(向きを選ぶのは保存のとき。アプリに合わせる)
   assert.ok(!film.includes("向き") && !film.includes("film-seg"), "絵に「向き」を出さない");
-  // 欄の並びはアプリの「フィルムを作る」と同じ(名前 → 期間 → タグ)
-  assert.deepEqual([...film.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"]);
+  // 欄の並びはアプリの「フィルムを作る」と同じ(名前 → 期間 → タグ → BGM)
+  assert.deepEqual([...film.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ", "BGM"]);
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
   assert.ok(!html.includes("一本"), "「一本」ではなく「1本」と書く");
   // 説明は 1 つにまとめる(縦横の保存・直近1週間は書かない)
   assert.equal((film.match(/<ul class="film-points">[\s\S]*?<\/ul>/)?.[0].match(/<li>/g) ?? []).length, 1);
   assert.ok(!film.includes("縦か横で保存") && !film.includes("直近1週間のフィルム"));
-  for (const word of ["BGM", "音楽", "トランジション", "自動で編集"]) assert.ok(!film.includes(word), `無い機能「${word}」を書かない`);
+  assert.ok(film.includes("BGMも6曲から選べます。"), "BGM(アプリ 1.0.1)");
+  for (const word of ["トランジション", "自動で編集"]) assert.ok(!film.includes(word), `無い機能「${word}」を書かない`);
 });
 
 test("index.html: ログの節は「私たちごとに、動画のログをつくる」で、共有のしかたも同じ節に書く", () => {
@@ -807,7 +835,7 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   }
   const flowFig = read("guide.html").match(/<div class="film-flow"[\s\S]*?<ul class="film-points/)?.[0] ?? "";
   assert.ok(flowFig && !flowFig.includes("向き"), "絵に「向き」を出さない");
-  assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"], "欄の並びはアプリと同じ");
+  assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ", "BGM"], "欄の並びはアプリと同じ");
   assert.match(flowFig, /<span class="film-name">[^<]+<\/span>/);
   // 入れ方は App Store。ユーザー名だけで始められる
   const start = section("start");
