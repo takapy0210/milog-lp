@@ -337,9 +337,10 @@ main { --scene: url("./assets/scenes/family.webp"); }
 .react { display: grid; overflow: hidden; border-radius: var(--r-lg); background: color-mix(in srgb, var(--tint) 24%, var(--surface)); }
 .react img { width: min(100%, 360px); height: auto; align-self: end; order: 1; }
 .react-copy { display: grid; gap: 8px; align-content: center; padding: 28px 24px 8px; }
-.react-copy h3, .movie-copy h3 { font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; }
+.react-copy h3 { font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; }
 .react-copy p, .movie-copy p { color: var(--text-muted); }
-/* 使い方の節の映像: 押すまで読み込まない(preload="none")。縦の映像なので幅を決めて置く */
+/* ヒーローのすぐ下の映像(地はヒーローと続ける): 押すまで読み込まない(preload="none")。縦の映像なので幅を決めて置く */
+#movie { padding-top: 0; }
 .movie { display: grid; gap: 24px; align-items: center; }
 .movie-frame { position: relative; isolation: isolate; width: min(72%, 280px); margin-inline: auto; }
 .movie-frame::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; translate: -50% -50%; border-radius: var(--r-full); background: var(--tint); opacity: var(--blob-opacity); }
@@ -353,7 +354,7 @@ main { --scene: url("./assets/scenes/family.webp"); }
 .guide-head h1 { font-size: clamp(28px, 5vw, 40px); }
 .guide-split { display: grid; gap: 32px; align-items: center; }
 #find { overflow-x: clip; }
-#how { overflow-x: clip; }
+#movie { overflow-x: clip; }
 .closing > .wrap { justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); border-radius: 40px; padding: 48px 24px 56px; }
 .closing .mascot { --eye: var(--surface); }
 
@@ -388,6 +389,8 @@ main { --scene: url("./assets/scenes/family.webp"); }
   /* フィルムの絵は縦に並ぶので、動画は 2 段に減らして短くする */
   .film-clips > :nth-child(n + 7) { display: none; }
   .film-panel { padding: 16px; }
+  /* ヒーローの絵と映像が続けて並ばないよう、見出しを映像の上に出す */
+  .movie-copy { order: -1; }
   .feature-list > li { padding-block: 16px 18px; }
   /* ログの例は横に送る */
   .scroller { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 4px 20px 12px; scroll-padding-inline: 20px; scrollbar-width: none; }
@@ -415,7 +418,7 @@ main { --scene: url("./assets/scenes/family.webp"); }
   .react { grid-template-columns: minmax(0, 360px) 1fr; }
   .react img { order: 0; }
   .react-copy { padding: 40px 48px; }
-  .movie { grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 24px; }
+  .movie { grid-template-columns: 1fr 1fr; gap: 56px; padding-top: 24px; }
   .film-flow { grid-template-columns: 1fr auto 1fr auto 1fr; }
   .film-arrow svg { rotate: 0deg; }
 }

@@ -482,10 +482,10 @@ test("index.html・guide.html: 日本語は文節で折り返す(Safari でも�
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
-test("index.html: 節の並びは、ヒーロー → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
+test("index.html: 節の並びは、ヒーロー → 紹介の映像 → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(order, ["hero", "logs", "how", "film", "features", "install", "closing"]);
+  assert.deepEqual(order, ["hero", "movie", "logs", "how", "film", "features", "install", "closing"]);
 });
 
 test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
@@ -516,12 +516,13 @@ test("index.html: ログの節に、リアクションで反応が届くこと�
   assert.deepEqual([Number(width), Number(height)], [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]);
 });
 
-test("index.html: 紹介の映像は使い方の節に 1 本。押すまで読み込まず、勝手に流さない", () => {
+test("index.html: 紹介の映像はヒーローのすぐ下に 1 本。押すまで読み込まず、勝手に流さない", () => {
   const html = read("index.html");
   const videos = html.match(/<video[^>]*>/g) ?? [];
   assert.equal(videos.length, 1);
-  const how = html.match(/<section class="section" id="how">[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.ok(how.includes(videos[0]));
+  const movie = html.match(/<section class="section" id="movie">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(movie.includes(videos[0]));
+  assert.match(movie.replaceAll("<wbr>", ""), /<h2>30秒でわかるmilog<\/h2>/);
   for (const attr of ["controls", "playsinline", 'preload="none"', 'width="720"', 'height="1280"', 'poster="./assets/movie/poster.webp"', "aria-label="]) {
     assert.ok(videos[0].includes(attr), attr);
   }
