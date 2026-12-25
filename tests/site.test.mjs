@@ -872,11 +872,11 @@ test("support.html: リアクションの付け方・見える人・取り消し
 });
 
 // フィルムの BGM と、フィルムの段(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-film-row-bgm-design.md)
-test("support.html: フィルムの作り方の入口は下のボタンか丸い「＋」で、BGM は「なし」と6曲から選ぶ", () => {
+test("support.html: フィルムの作り方の入口は下のボタンか「作る」の丸で、BGM は「なし」と6曲から選ぶ", () => {
   const html = read("support.html").replaceAll("<wbr>", "");
   const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
   const make = dd("運動会や修学旅行の動画を、まとめて見返したい。");
-  assert.ok(make.includes("ログの画面の下の「フィルムを作る」") && make.includes("丸い「＋」"), make);
+  assert.ok(make.includes("ログの画面の下の「フィルムを作る」") && make.includes("「作る」の丸"), make);
   assert.ok(!html.includes("ログの画面の「フィルム」で"), "「フィルム」の見出しは画面に無い");
   const bgm = dd("フィルムにBGMを付けたい。");
   for (const phrase of ["「ほのぼの」「わくわく」「にぎやか」「じんわり」「エモい」「映画みたい」の6曲", "「なし」", "端末に保存した動画にも入ります", "「音なし」", "作ったあとにBGMを変えることはできません"]) {
