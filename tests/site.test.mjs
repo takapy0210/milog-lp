@@ -574,7 +574,7 @@ test("privacy.html: 年齢・AI の学習・撮った時刻・フィルム・利
   const html = read("privacy.html").replaceAll("&nbsp;", " ");
   for (const phrase of [
     "13歳以上", "保護者の同意", "学習に使いません", "24時間", "90日",
-    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・作った人）", "端末の中で1本につなぎます", "./terms.html",
+    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・BGMの種類・作った人）", "端末の中で1本につなぎます", "./terms.html",
   ]) {
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
@@ -842,4 +842,51 @@ test("トップとサポートから、使い方のページへ行ける", () =>
   const top = support.slice(0, support.indexOf("<h2>よくある質問</h2>"));
   assert.match(top, /<a href="\.\/guide\.html">使い方ガイド<\/a>/);
   assert.match(read("styles.css"), /\.site-header nav \{ display: flex; gap: 16px; \}/, "ヘッダーのリンクは 2 つ並ぶ");
+});
+
+// リアクション(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-reactions-design.md)。絵文字は置かず、アプリの読み上げと同じ名前で書く
+test("privacy.html: 動画に付けたリアクションの、集める項目・使い道・見える人・消えるときを書く", () => {
+  const html = read("privacy.html").replaceAll("<wbr>", "");
+  const section = (n) => html.match(new RegExp(`<h2>${n}\\. [\\s\\S]*?(?=<h2>)`))?.[0] ?? "";
+  for (const [n, phrases] of [
+    [1, ["<strong>動画に付けたリアクション</strong>: 誰が、どの動画に、どの種類の絵文字を付けたかと、その日時", "どの動画にどのリアクションを付けたか"]],
+    [2, ["動画に付いたリアクションを、ログのメンバーに表示し"]],
+    [4, ["その動画が入っているログに、いまあなたと一緒にいるメンバーに表示されます", "動画を送った人の通知欄", "リアクションでは、通知は送りません", "フィルム（名前・期間・絞り込むタグ・BGMの種類）は"]],
+    [6, ["取り消すと、サーバーからも、動画を送った人の通知欄からも消えます", "キャプション・タグ・解析の結果、付いたリアクションを、サーバーからも自動で消します", "<li>あなたが動画に付けたリアクションと、あなたの動画に付いたリアクション</li>"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(section(n).includes(phrase), `${n} 章に「${phrase}」が無い`);
+  }
+});
+
+test("support.html: リアクションの付け方・見える人・取り消し方と、お知らせに載るが通知は届かないこと", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  for (const [q, phrases] of [
+    ["動画にリアクションを付けたい。", ["メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下", "長押し"]],
+    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "「リアクションを取り消す」", "お知らせからも消えます"]],
+    ["見逃したお知らせをあとから見たい。", ["あなたの動画にリアクションが付いたこと"]],
+    ["通知を止めたい。", ["リアクションが付いたときは、通知は届きません"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
+  }
+});
+
+// フィルムの BGM と、フィルムの段(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-film-row-bgm-design.md)
+test("support.html: フィルムの作り方の入口は下のボタンか丸い「＋」で、BGM は「なし」と6曲から選ぶ", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  const make = dd("運動会や修学旅行の動画を、まとめて見返したい。");
+  assert.ok(make.includes("ログの画面の下の「フィルムを作る」") && make.includes("丸い「＋」"), make);
+  assert.ok(!html.includes("ログの画面の「フィルム」で"), "「フィルム」の見出しは画面に無い");
+  const bgm = dd("フィルムにBGMを付けたい。");
+  for (const phrase of ["「ほのぼの」「わくわく」「にぎやか」「じんわり」「エモい」「映画みたい」の6曲", "「なし」", "端末に保存した動画にも入ります", "「音なし」", "作ったあとにBGMを変えることはできません"]) {
+    assert.ok(bgm.includes(phrase), `「${phrase}」が無い`);
+  }
+});
+
+test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
+  const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
+  const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
+  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルの右下から、5つの絵文字から1つを付けられます。</p>"));
+  assert.ok(section("film").includes("BGMも6曲から選べます。"));
 });
