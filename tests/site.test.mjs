@@ -482,10 +482,10 @@ test("index.html・guide.html: 日本語は文節で折り返す(Safari でも�
   assert.match(css, /\.nw \{ white-space: nowrap; \}/);
 });
 
-test("index.html: 節の並びは、ヒーロー → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
+test("index.html: 節の並びは、ヒーロー → 紹介の映像 → ログの例と共有 → 使い方 → フィルム → できること → 入れ方 → 締め", () => {
   const html = read("index.html");
   const order = [...html.matchAll(/<section class="section(?: (hero|closing))?"(?: id="(\w+)")?>/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(order, ["hero", "logs", "how", "film", "features", "install", "closing"]);
+  assert.deepEqual(order, ["hero", "movie", "logs", "how", "film", "features", "install", "closing"]);
 });
 
 test("support.html: メンバーを外す・招待コードの作り直し・ログから抜ける の手順を書いている(milog #53)", () => {
@@ -504,6 +504,33 @@ test("support.html: 入れ方(App Store)・感想の送り先・フィルムの�
   }
 });
 
+test("index.html: ログの節に、リアクションで反応が届くことを絵つきで書く(アプリ 1.0.1)", () => {
+  const html = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ");
+  const logs = html.match(/<section class="section" id="logs">[\s\S]*?<\/section>/)?.[0] ?? "";
+  const react = logs.match(/<div class="react tint-orange">[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+  assert.match(react, /<h3><span class="nw">「かわいい」が、<\/span>すぐ届く<\/h3>/);
+  for (const phrase of ["5つの絵文字", "リアクション"]) assert.ok(react.includes(phrase), phrase);
+  const [, width, height] = react.match(/<img src="\.\/assets\/reaction\.webp" width="(\d+)" height="(\d+)" alt="[^"]{10,}" loading="lazy">/) ?? [];
+  const data = readFileSync(join(root, "assets", "reaction.webp"));
+  assert.equal(data.toString("latin1", 12, 16), "VP8X", "背景が透ける");
+  assert.deepEqual([Number(width), Number(height)], [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]);
+});
+
+test("index.html: 紹介の映像はヒーローのすぐ下に 1 本。押すまで読み込まず、勝手に流さない", () => {
+  const html = read("index.html");
+  const videos = html.match(/<video[^>]*>/g) ?? [];
+  assert.equal(videos.length, 1);
+  const movie = html.match(/<section class="section" id="movie">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(movie.includes(videos[0]));
+  assert.match(movie.replaceAll("<wbr>", ""), /<h2>30秒でわかるmilog<\/h2>/);
+  for (const attr of ["controls", "playsinline", 'preload="none"', 'width="720"', 'height="1280"', 'poster="./assets/movie/poster.webp"', "aria-label="]) {
+    assert.ok(videos[0].includes(attr), attr);
+  }
+  assert.doesNotMatch(videos[0], /autoplay|loop/, "止まらない動きを置かない");
+  assert.ok(statSync(join(root, "assets/movie/poster.webp")).size < 200_000);
+  assert.ok(statSync(join(root, "assets/movie/milog.mp4")).size < 8_000_000, "重くしない");
+});
+
 test("index.html: 最後の呼びかけは「1本の動画から、はじめよう」", () => {
   const html = read("index.html").replaceAll("<wbr>", "");
   assert.match(html, /<h2>1本の動画から、はじめよう<\/h2>/);
@@ -517,19 +544,20 @@ test("index.html: フィルムの節に、期間やタグを選んで・みん�
   for (const phrase of ["<h3>期間やタグを選んで、1本のフィルムに</h3>", "タグで場面を絞り込む", "みんなが撮った動画が撮影順につながり", "1本のフィルムになります"]) {
     assert.ok(film.includes(phrase), `フィルムの節に「${phrase}」`);
   }
-  // 絵: 3 人が撮った動画 → 期間とタグを選ぶ → 1本のフィルム
+  // 絵: 3 人が撮った動画 → 期間とタグと曲を選ぶ → 1本のフィルム
   assert.match(film, /<div class="film-flow"/);
   assert.equal((film.match(/<div class="film-panel">/g) ?? []).length, 3);
   // フィルムを作るときに選ぶのは期間とタグだけ(向きを選ぶのは保存のとき。アプリに合わせる)
   assert.ok(!film.includes("向き") && !film.includes("film-seg"), "絵に「向き」を出さない");
-  // 欄の並びはアプリの「フィルムを作る」と同じ(名前 → 期間 → タグ)
-  assert.deepEqual([...film.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"]);
+  // 欄の並びはアプリの「フィルムを作る」と同じ(名前 → 期間 → タグ → BGM)
+  assert.deepEqual([...film.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ", "BGM"]);
   assert.ok(!html.includes("送った順"), "並びは撮った順(milog #76)");
   assert.ok(!html.includes("一本"), "「一本」ではなく「1本」と書く");
   // 説明は 1 つにまとめる(縦横の保存・直近1週間は書かない)
   assert.equal((film.match(/<ul class="film-points">[\s\S]*?<\/ul>/)?.[0].match(/<li>/g) ?? []).length, 1);
   assert.ok(!film.includes("縦か横で保存") && !film.includes("直近1週間のフィルム"));
-  for (const word of ["BGM", "音楽", "トランジション", "自動で編集"]) assert.ok(!film.includes(word), `無い機能「${word}」を書かない`);
+  assert.ok(film.includes("BGMも6曲から選べます。"), "BGM(アプリ 1.0.1)");
+  for (const word of ["トランジション", "自動で編集"]) assert.ok(!film.includes(word), `無い機能「${word}」を書かない`);
 });
 
 test("index.html: ログの節は「私たちごとに、動画のログをつくる」で、共有のしかたも同じ節に書く", () => {
@@ -574,7 +602,7 @@ test("privacy.html: 年齢・AI の学習・撮った時刻・フィルム・利
   const html = read("privacy.html").replaceAll("&nbsp;", " ");
   for (const phrase of [
     "13歳以上", "保護者の同意", "学習に使いません", "24時間", "90日",
-    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・作った人）", "端末の中で1本につなぎます", "./terms.html",
+    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・BGMの種類・作った人）", "端末の中で1本につなぎます", "./terms.html",
   ]) {
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
@@ -807,7 +835,7 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   }
   const flowFig = read("guide.html").match(/<div class="film-flow"[\s\S]*?<ul class="film-points/)?.[0] ?? "";
   assert.ok(flowFig && !flowFig.includes("向き"), "絵に「向き」を出さない");
-  assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ"], "欄の並びはアプリと同じ");
+  assert.deepEqual([...flowFig.matchAll(/<span class="film-key">([^<]+)<\/span>/g)].map((m) => m[1]), ["名前", "期間", "タグ", "BGM"], "欄の並びはアプリと同じ");
   assert.match(flowFig, /<span class="film-name">[^<]+<\/span>/);
   // 入れ方は App Store。ユーザー名だけで始められる
   const start = section("start");
@@ -842,4 +870,64 @@ test("トップとサポートから、使い方のページへ行ける", () =>
   const top = support.slice(0, support.indexOf("<h2>よくある質問</h2>"));
   assert.match(top, /<a href="\.\/guide\.html">使い方ガイド<\/a>/);
   assert.match(read("styles.css"), /\.site-header nav \{ display: flex; gap: 16px; \}/, "ヘッダーのリンクは 2 つ並ぶ");
+});
+
+// リアクション(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-reactions-design.md)。絵文字は置かず、アプリの読み上げと同じ名前で書く
+test("privacy.html: 動画に付けたリアクションの、集める項目・使い道・見える人・消えるときを書く", () => {
+  const html = read("privacy.html").replaceAll("<wbr>", "");
+  const section = (n) => html.match(new RegExp(`<h2>${n}\\. [\\s\\S]*?(?=<h2>)`))?.[0] ?? "";
+  for (const [n, phrases] of [
+    [1, ["<strong>動画に付けたリアクション</strong>: 誰が、どの動画に、どの種類の絵文字を付けたかと、その日時", "どの動画にどのリアクションを付けたか"]],
+    [2, ["動画に付いたリアクションを、ログのメンバーに表示し"]],
+    [4, ["その動画が入っているログに、いまあなたと一緒にいるメンバーに表示されます", "動画を送った人の通知欄", "リアクションでは、通知は送りません", "フィルム（名前・期間・絞り込むタグ・BGMの種類）は"]],
+    [6, ["取り消すと、サーバーからも、動画を送った人の通知欄からも消えます", "キャプション・タグ・解析の結果、付いたリアクションを、サーバーからも自動で消します", "<li>あなたが動画に付けたリアクションと、あなたの動画に付いたリアクション</li>"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(section(n).includes(phrase), `${n} 章に「${phrase}」が無い`);
+  }
+});
+
+test("support.html: リアクションの付け方・見える人・取り消し方と、お知らせに載るが通知は届かないこと", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  for (const [q, phrases] of [
+    ["動画にリアクションを付けたい。", ["メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下にある点線の笑顔"]],
+    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "同じ絵文字をもう一度選んでください", "お知らせからも消えます"]],
+    ["見逃したお知らせをあとから見たい。", ["あなたの動画にリアクションが付いたこと"]],
+    ["通知を止めたい。", ["リアクションが付いたときは、通知は届きません"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
+  }
+});
+
+// フィルムの BGM と、フィルムの段(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-film-row-bgm-design.md)
+test("support.html: フィルムの作り方の入口は下のボタンか「作る」の丸で、BGM は「なし」と6曲から選ぶ", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  const make = dd("運動会や修学旅行の動画を、まとめて見返したい。");
+  assert.ok(make.includes("ログの画面の下の「フィルムを作る」") && make.includes("「作る」の丸"), make);
+  assert.ok(!html.includes("ログの画面の「フィルム」で"), "「フィルム」の見出しは画面に無い");
+  const bgm = dd("フィルムにBGMを付けたい。");
+  for (const phrase of ["「ほのぼの」「わくわく」「にぎやか」「じんわり」「エモい」「映画みたい」の6曲", "「なし」", "端末に保存した動画にも入ります", "「音なし」", "作ったあとにBGMを変えることはできません"]) {
+    assert.ok(bgm.includes(phrase), `「${phrase}」が無い`);
+  }
+});
+
+test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
+  const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
+  const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
+  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルの右下から、5つの絵文字から1つを付けられます。</p>"));
+  assert.ok(section("film").includes("BGMも6曲から選べます。"));
+});
+
+// アプリ 1.0.1 のサムネイルの四隅: 右上に撮った人、左下にほかの人の、右下に自分のリアクション(まだなら点線の笑顔)
+test("guide.html: スマホの絵のサムネイルは、右上に撮った人、右下にリアクションの印", () => {
+  const grid = read("guide.html").match(/<div class="phone-grid">[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.equal((grid.match(/class="thumb-who /g) ?? []).length, 9);
+  assert.equal((grid.match(/class="thumb-react"/g) ?? []).length, 9);
+  assert.ok(grid.includes('class="thumb-others"'));
+  const css = read("styles.css");
+  // フィルムの節の「みんなが撮った動画」も同じ部品なので、右上にそろう
+  assert.match(css, /^\.thumb-who \{[^}]*right: 4px; top: 4px;/m);
+  assert.match(css, /\.thumb-react \{[^}]*right: 4px;[^}]*bottom: 4px;/);
+  assert.match(css, /\.thumb-others \{[^}]*left: 4px;[^}]*bottom: 4px;/);
 });
