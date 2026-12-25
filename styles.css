@@ -220,7 +220,6 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .reel-frame:nth-child(2) { background-image: radial-gradient(circle at 68% 30%, color-mix(in srgb, var(--surface) 80%, transparent) 0 11%, transparent 11.5%), radial-gradient(ellipse 80% 40% at 30% 100%, color-mix(in srgb, var(--ink) 12%, transparent) 0 98%, transparent 100%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 50%, transparent) 0 100%); }
 .reel-who { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: var(--r-full); display: grid; place-items: center; font-size: 6px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--surface); }
 @keyframes reel { 0%, 27% { translate: 0 0; } 33%, 60% { translate: -25% 0; } 66%, 93% { translate: -50% 0; } 100% { translate: -75% 0; } }
-.player-pill { position: absolute; top: 8px; left: 8px; padding: 0 8px; border-radius: var(--r-full); background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--text-muted); font-size: 9px; line-height: 18px; font-weight: 600; }
 .player-seek { position: absolute; left: 10px; right: 44px; bottom: 15px; height: 3px; border-radius: var(--r-full); background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .player-dot { position: absolute; left: 8%; top: 50%; width: 11px; height: 11px; translate: -50% -50%; border-radius: var(--r-full); background: var(--rec); animation: player-seek 9s linear 3; }
 @keyframes player-seek { from { left: 0%; } to { left: 100%; } }
@@ -230,7 +229,13 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
 .thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background-image: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--surface) 88%, transparent) 0 14%, transparent 14.5%), radial-gradient(ellipse 36% 28% at 50% 96%, color-mix(in srgb, var(--surface) 72%, transparent) 0 98%, transparent 100%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 45%, transparent) 0 64%, color-mix(in srgb, var(--ink) 9%, transparent) 64%); }
 .thumb:nth-child(3n + 2) { background-image: radial-gradient(circle at 68% 30%, color-mix(in srgb, var(--surface) 80%, transparent) 0 11%, transparent 11.5%), radial-gradient(ellipse 80% 40% at 30% 100%, color-mix(in srgb, var(--ink) 12%, transparent) 0 98%, transparent 100%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 50%, transparent) 0 100%); }
-.thumb-day { position: absolute; top: 4px; left: 4px; padding: 0 5px; border-radius: var(--r-full); background: var(--scrim); color: var(--on-scrim); font-size: 7px; line-height: 13px; }
+/* 動画の左上の日付: 地を敷かず、小さな字の下に大きな数字(アプリと同じ) */
+.thumb-day, .player-date { position: absolute; color: var(--on-scrim); font-family: var(--font-round); font-weight: 700; text-shadow: 0 1px 3px var(--scrim); }
+.thumb-day { top: 4px; left: 6px; font-size: 12px; line-height: 12px; }
+.player-date { top: 9px; left: 12px; font-size: 22px; line-height: 23px; }
+.thumb-day small, .player-date small { display: block; letter-spacing: 0.08em; }
+.thumb-day small { font-size: 6px; line-height: 7px; }
+.player-date small { font-size: 8px; line-height: 10px; }
 .thumb-who { position: absolute; right: 4px; top: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; font-size: 5px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--surface); }
 .thumb-react { position: absolute; right: 4px; bottom: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; background: var(--photo-scrim); }
 .thumb-react svg { width: 12px; height: 12px; fill: none; stroke: var(--on-scrim); stroke-width: 2; stroke-linecap: round; }
@@ -282,7 +287,7 @@ main { --scene: url("./assets/scenes/family.webp"); }
 .film-out .shot8 { background-position: 50% 99%; }
 .film-out .shot9 { background-position: 91% 99%; }
 .film-out .player-count { background: var(--photo-scrim); }
-.scenes .player-pill, .scenes .thumb-day, .scenes .player-count { background: var(--photo-scrim); color: var(--on-scrim); }
+.scenes .player-count { background: var(--photo-scrim); color: var(--on-scrim); }
 /* 何本目かの数字はフィルムと一緒に進める */
 .scenes .player-count { font-size: 0; }
 .scenes .player-count::after { content: "1/3"; font-size: 9px; animation: reel-index 9s step-end 3; }
