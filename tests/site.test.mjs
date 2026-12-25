@@ -890,3 +890,16 @@ test("guide.html: リアクションは見返す・さがすの節に、BGM は�
   assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルの右下から、5つの絵文字から1つを付けられます。</p>"));
   assert.ok(section("film").includes("BGMも6曲から選べます。"));
 });
+
+// アプリ 1.0.1 のサムネイルの四隅: 右上に撮った人、左下にほかの人の、右下に自分のリアクション(まだなら点線の笑顔)
+test("guide.html: スマホの絵のサムネイルは、右上に撮った人、右下にリアクションの印", () => {
+  const grid = read("guide.html").match(/<div class="phone-grid">[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.equal((grid.match(/class="thumb-who /g) ?? []).length, 9);
+  assert.equal((grid.match(/class="thumb-react"/g) ?? []).length, 9);
+  assert.ok(grid.includes('class="thumb-others"'));
+  const css = read("styles.css");
+  // フィルムの節の「みんなが撮った動画」も同じ部品なので、右上にそろう
+  assert.match(css, /^\.thumb-who \{[^}]*right: 4px; top: 4px;/m);
+  assert.match(css, /\.thumb-react \{[^}]*right: 4px;[^}]*bottom: 4px;/);
+  assert.match(css, /\.thumb-others \{[^}]*left: 4px;[^}]*bottom: 4px;/);
+});

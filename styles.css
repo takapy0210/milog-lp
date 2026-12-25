@@ -225,13 +225,17 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .player-dot { position: absolute; left: 8%; top: 50%; width: 11px; height: 11px; translate: -50% -50%; border-radius: var(--r-full); background: var(--rec); animation: player-seek 9s linear 3; }
 @keyframes player-seek { from { left: 0%; } to { left: 100%; } }
 .player-count { position: absolute; right: 8px; bottom: 8px; padding: 0 6px; border-radius: var(--r-full); background: var(--scrim); color: var(--on-scrim); font-size: 9px; line-height: 16px; font-variant-numeric: tabular-nums; }
-/* 下: みんなが撮った動画が 3 列で並ぶ。右下は撮った人 */
+/* 下: みんなが撮った動画が 3 列で並ぶ。右上は撮った人、左下はほかの人の・右下は自分のリアクション(アプリ 1.0.1) */
 .phone-week { font-size: 10px; font-weight: 700; padding: 2px 4px 0; font-variant-numeric: tabular-nums; }
 .phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
 .thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background-image: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--surface) 88%, transparent) 0 14%, transparent 14.5%), radial-gradient(ellipse 36% 28% at 50% 96%, color-mix(in srgb, var(--surface) 72%, transparent) 0 98%, transparent 100%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 45%, transparent) 0 64%, color-mix(in srgb, var(--ink) 9%, transparent) 64%); }
 .thumb:nth-child(3n + 2) { background-image: radial-gradient(circle at 68% 30%, color-mix(in srgb, var(--surface) 80%, transparent) 0 11%, transparent 11.5%), radial-gradient(ellipse 80% 40% at 30% 100%, color-mix(in srgb, var(--ink) 12%, transparent) 0 98%, transparent 100%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 50%, transparent) 0 100%); }
 .thumb-day { position: absolute; top: 4px; left: 4px; padding: 0 5px; border-radius: var(--r-full); background: var(--scrim); color: var(--on-scrim); font-size: 7px; line-height: 13px; }
-.thumb-who { position: absolute; right: 4px; bottom: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; font-size: 5px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--surface); }
+.thumb-who { position: absolute; right: 4px; top: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; font-size: 5px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--surface); }
+.thumb-react { position: absolute; right: 4px; bottom: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; background: var(--photo-scrim); }
+.thumb-react svg { width: 12px; height: 12px; fill: none; stroke: var(--on-scrim); stroke-width: 2; stroke-linecap: round; }
+.thumb-others { position: absolute; left: 4px; bottom: 4px; height: 17px; padding: 0 5px; border-radius: var(--r-full); display: flex; align-items: center; gap: 2px; background: var(--photo-scrim); color: var(--on-scrim); font-size: 8px; font-variant-numeric: tabular-nums; }
+.thumb-others svg { width: 10px; height: 10px; fill: var(--rec); }
 /* 下に浮かぶ「フィルムを作る」とカメラ */
 .phone-dock { position: absolute; left: 14px; right: 12px; bottom: 16px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .phone-film { height: 38px; padding: 0 14px 0 8px; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 8px; }
