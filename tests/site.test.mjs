@@ -6,7 +6,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = ["index.html", "guide.html", "support.html", "privacy.html", "terms.html"];
+const pages = ["index.html", "guide.html", "support.html", "privacy.html", "terms.html", "join.html"];
+// スクリプトを使うのは、招待コードをリンクから読むページだけ
+const scriptPages = { "join.html": ["./join.js"] };
 // 文節で折り返すページ(<main class="phrases">)
 const phrasePages = ["index.html", "guide.html"];
 const read = (name) => readFileSync(join(root, name), "utf8");
@@ -21,7 +23,8 @@ for (const page of pages) {
     assert.match(html, /<title>[^<]*milog[^<]*<\/title>/);
     assert.match(html, /<meta name="description" content="[^"]{20,}">/);
     assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
-    assert.doesNotMatch(html, /<script/, "スクリプトを使わない(リンクは HTML に直接書く)");
+    const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map((m) => [m[1].match(/src="([^"]+)"/)?.[1], m[2]]);
+    assert.deepEqual(scripts, (scriptPages[page] ?? []).map((src) => [src, ""]), "スクリプトを使わない(リンクは HTML に直接書く)");
     assert.match(html, /<main[\s>]/);
   });
 
@@ -930,4 +933,34 @@ test("guide.html: スマホの絵のサムネイルは、右上に撮った人�
   assert.match(css, /^\.thumb-who \{[^}]*right: 4px; top: 4px;/m);
   assert.match(css, /\.thumb-react \{[^}]*right: 4px;[^}]*bottom: 4px;/);
   assert.match(css, /\.thumb-others \{[^}]*left: 4px;[^}]*bottom: 4px;/);
+});
+
+const join_ = require("../join.js");
+
+test("join.js: 招待リンクの # のあとから、英数字の招待コードだけを読む", () => {
+  assert.equal(join_.inviteCode("#ABCD2345"), "ABCD2345");
+  assert.equal(join_.inviteCode("#abcd2345"), "ABCD2345");
+  for (const bad of ["", "#", undefined, "ABCD2345", "#ABC", "#ABCD 2345", "#ABCD2345&x=1", "#\"><img>", "#javascript:alert(1)", "#" + "A".repeat(21)]) {
+    assert.equal(join_.inviteCode(bad), null, String(bad));
+  }
+  assert.equal(join_.appLink("ABCD2345"), "milog://new?code=ABCD2345");
+});
+
+test("join.html: コードがあれば、アプリを開くリンクとコードを出す。無ければ確かめる案内だけを出す", () => {
+  const html = read("join.html");
+  const els = Object.fromEntries(["invite", "no-code", "open-app", "invite-code"].map((id) => {
+    assert.ok(html.includes(`id="${id}"`), id);
+    return [id, { hidden: id === "invite", attrs: {}, textContent: "", setAttribute(k, v) { this.attrs[k] = v; } }];
+  }));
+  const doc = { getElementById: (id) => els[id] };
+  join_.show(doc, "#ABCD2345");
+  assert.equal(els.invite.hidden, false);
+  assert.equal(els["no-code"].hidden, true);
+  assert.equal(els["open-app"].attrs.href, "milog://new?code=ABCD2345");
+  assert.equal(els["invite-code"].textContent, "ABCD2345");
+  join_.show(doc, "");
+  assert.equal(els.invite.hidden, true);
+  assert.equal(els["no-code"].hidden, false);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.ok(html.includes(SITE.appStoreUrl));
 });
