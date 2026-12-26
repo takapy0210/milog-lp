@@ -445,3 +445,10 @@ main { --scene: url("./assets/scenes/family.webp"); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* 招待リンクのページ(join.html) */
+#invite { display: grid; gap: 16px; }
+.join [hidden] { display: none; }
+.join-steps { gap: 16px; }
+.join-steps .button { margin-top: 8px; }
+.join-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.08em; -webkit-user-select: all; user-select: all; }

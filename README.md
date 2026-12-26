@@ -5,6 +5,7 @@ milog（数秒の動画を、みんなで探せる思い出にする動画ログ
 - 紹介: https://takapy0210.github.io/milog-lp/
 - 使い方: https://takapy0210.github.io/milog-lp/guide.html
 - サポート: https://takapy0210.github.io/milog-lp/support.html
+- 招待リンク: https://takapy0210.github.io/milog-lp/join.html#招待コード（アプリの「招待を送る」・「招待リンクをコピー」・QRコードの行き先。`join.js` が `#` のあとのコードを読み、アプリを開くリンク `milog://new?code=…` に入れる。形を変えるときは、アプリの `lib/invite.ts` と `+native-intent.ts` も直す。検索には出さない）
 - プライバシーポリシー: https://takapy0210.github.io/milog-lp/privacy.html
 - 利用規約: https://takapy0210.github.io/milog-lp/terms.html（アプリの設定画面とはじめる画面からリンクしている。URL はアプリの `apps/mobile/src/lib/siteLinks.ts`）
 
