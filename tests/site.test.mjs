@@ -525,7 +525,8 @@ test("index.html: 紹介の映像はヒーローのすぐ下に 1 本。押す�
   assert.equal(videos.length, 1);
   const movie = html.match(/<section class="section" id="movie">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.ok(movie.includes(videos[0]));
-  assert.match(movie.replaceAll("<wbr>", ""), /<h2>30秒でわかるmilog<\/h2>/);
+  assert.match(movie.replaceAll("<wbr>", ""), /<h2>動画でわかるmilog<\/h2>/);
+  assert.ok(!html.includes("30秒"), "長さは見出しに書かない(作り直すたびに変わる)");
   for (const attr of ["controls", "playsinline", 'preload="none"', 'width="720"', 'height="1280"', 'poster="./assets/movie/poster.webp"', "aria-label="]) {
     assert.ok(videos[0].includes(attr), attr);
   }
@@ -577,7 +578,7 @@ test("index.html: ログの節は「私たちごとに、動画のログをつ�
   assert.equal(cards.at(3)[4], "準備から打ち上げまでを1本の動画に。");
   // 共有のしかたはカードにせず、説明の文にする
   assert.doesNotMatch(logs, /class="grid cols-2/);
-  assert.ok(logs.replace("OK。<br>", "OK。").includes("<p class=\"lead\">招待コードひとつで、同じログに参加できます。動画を撮っても、見るだけでもOK。離れて暮らす家族にも、子どもの何気ない日常を届けられます。</p>"));
+  assert.ok(logs.replace("OK。<br>", "OK。").includes("<p class=\"lead\">招待リンクを送るだけで、同じログに参加できます。動画を撮っても、見るだけでもOK。離れて暮らす家族にも、子どもの何気ない日常を届けられます。</p>"));
   assert.doesNotMatch(read("styles.css"), /cols-2|#logs \.rows/, "使わなくなったスタイルを残さない");
   assert.ok(!html.includes('id="share"') && !html.includes("ログはみんなで共有も。"), "共有の節は分けない");
   // 灰色の地と白い地を交互にする: ログ(白) → 使い方(灰) → フィルム(白)
@@ -605,7 +606,7 @@ test("privacy.html: 年齢・AI の学習・撮った時刻・フィルム・利
   const html = read("privacy.html").replaceAll("&nbsp;", " ");
   for (const phrase of [
     "13歳以上", "保護者の同意", "学習に使いません", "24時間", "90日",
-    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・BGMの種類・表示する日付の形式・作った人）", "端末の中で1本につなぎます", "./terms.html",
+    "撮影を始めた日時", "フィルム（名前・期間・絞り込むタグ・BGMの種類・表示する日付の形式・入れないと選んだ動画・作った人）", "端末の中で1本につなぎます", "./terms.html",
   ]) {
     assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
@@ -814,9 +815,9 @@ test("guide.html: 使い方の節は、流れ → ログを作って招待 → �
 test("guide.html: 書いてある手順と数字は、アプリと同じ", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section[^"]*" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
-  // ログを作る・招待コードを送る・コードで参加する(ホームの「＋」と、ログの右上の「…」)
+  // ログを作る・招待リンクを送る・リンクから参加する(1.0.1 の次の版。docs/app-spec.md「招待リンク」)
   const share = section("share");
-  for (const phrase of ["ホームの「＋」から、名前と種類を決めます。", "ログの右上の「…」から、招待コードをコピーして送ります。", "ホームの「＋」から「コードで参加」を選びます。", "1つのログに12人まで"]) {
+  for (const phrase of ["ホームの「＋」から、名前とアイコンを決めます。", "ログを作ると出る「招待を送る」から、招待リンクを送ります。", "リンクを開いて、「アプリで開く」「参加する」の順に押します。", "ログの右上の「…」の「メンバーと招待」", "1つのログに12人まで"]) {
     assert.ok(share.includes(phrase), `share に「${phrase}」`);
   }
   // 撮るのは最大10秒(設定で短くできるので「10秒の動画」と言い切らない)。送信は待たずに次へ
@@ -833,7 +834,7 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   }
   // フィルムを作るときに選ぶのは期間とタグ。向き・音・画質は保存のとき
   const film = section("film");
-  for (const phrase of ["期間とタグを選ぶと", "直近1週間", "縦か横か", "端末に保存"]) {
+  for (const phrase of ["期間とタグを選ぶと", "入れたくない動画は、チェックを外します。", "直近1週間", "縦か横か", "端末に保存"]) {
     assert.ok(film.includes(phrase), `film に「${phrase}」`);
   }
   const flowFig = read("guide.html").match(/<div class="film-flow"[\s\S]*?<ul class="film-points/)?.[0] ?? "";
@@ -915,6 +916,25 @@ test("support.html: フィルムの作り方の入口は下のボタンか「作
   }
 });
 
+// 1.0.1 の次の版で入る機能
+test("support.html: 招待リンク・ログの編集・フィルムから外すことを書き、出ない人には最新の版を案内する", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  for (const [q, phrases] of [
+    ["家族や友だちと同じログに撮りためたい。", ["「メンバーと招待」", "「招待を送る」", "「アプリで開く」", "「参加する」", "「コードで参加」", "12人まで", "最新の版"]],
+    ["招待コードを変えたい。メンバーを外したい。", ["前のコードと招待リンクでは参加できなくなります"]],
+    ["ログの名前やアイコンを変えたい。", ["「ログを編集」", "45種類", "メンバー全員", "最新の版"]],
+    ["運動会や修学旅行の動画を、まとめて見返したい。", ["右下の丸いチェックを外して", "動画はログに残ります"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
+  }
+});
+
+test("index.html: 招待リンク・ログのアイコン・フィルムから外せることを書く", () => {
+  const plain = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ").replace(/<span class="nw">|<\/span>/g, "");
+  for (const phrase of ["招待リンクを送るだけで、同じログに参加できます。", "45種類のアイコン", "入れたくない動画は、チェックを外すだけ。"]) assert.ok(plain.includes(phrase), phrase);
+});
+
 test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
@@ -922,17 +942,18 @@ test("guide.html: リアクションは見返す・さがすの節に、BGM は�
   assert.ok(section("film").includes("BGMも6曲から選べます。"));
 });
 
-// アプリ 1.0.1 のサムネイルの四隅: 右上に撮った人、左下にほかの人の、右下に自分のリアクション(まだなら点線の笑顔)
+// サムネイルの四隅: 左上に撮影日、右上に撮った人、右下にリアクションのひとつの札(まだなら点線の笑顔)
 test("guide.html: スマホの絵のサムネイルは、右上に撮った人、右下にリアクションの印", () => {
   const grid = read("guide.html").match(/<div class="phone-grid">[\s\S]*?<\/div>/)?.[0] ?? "";
   assert.equal((grid.match(/class="thumb-who /g) ?? []).length, 9);
-  assert.equal((grid.match(/class="thumb-react"/g) ?? []).length, 9);
-  assert.ok(grid.includes('class="thumb-others"'));
+  assert.equal((grid.match(/class="thumb-(?:react|others)"/g) ?? []).length, 9, "札は 1 つの動画に 1 つ");
+  assert.ok(grid.includes('class="thumb-others"') && grid.includes('class="thumb-react"'));
+  assert.equal((grid.match(/<span class="thumb-day"><small>2026<\/small>12\.\d\d<\/span>/g) ?? []).length, 9, "日付の初めの設定は撮影日");
   const css = read("styles.css");
   // フィルムの節の「みんなが撮った動画」も同じ部品なので、右上にそろう
   assert.match(css, /^\.thumb-who \{[^}]*right: 4px; top: 4px;/m);
   assert.match(css, /\.thumb-react \{[^}]*right: 4px;[^}]*bottom: 4px;/);
-  assert.match(css, /\.thumb-others \{[^}]*left: 4px;[^}]*bottom: 4px;/);
+  assert.match(css, /\.thumb-others \{[^}]*right: 4px;[^}]*bottom: 4px;/);
 });
 
 const join_ = require("../join.js");

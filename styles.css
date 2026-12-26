@@ -239,7 +239,7 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .thumb-who { position: absolute; right: 4px; top: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; font-size: 5px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--surface); }
 .thumb-react { position: absolute; right: 4px; bottom: 4px; width: 17px; height: 17px; border-radius: var(--r-full); display: grid; place-items: center; background: var(--photo-scrim); }
 .thumb-react svg { width: 12px; height: 12px; fill: none; stroke: var(--on-scrim); stroke-width: 2; stroke-linecap: round; }
-.thumb-others { position: absolute; left: 4px; bottom: 4px; height: 17px; padding: 0 5px; border-radius: var(--r-full); display: flex; align-items: center; gap: 2px; background: var(--photo-scrim); color: var(--on-scrim); font-size: 8px; font-variant-numeric: tabular-nums; }
+.thumb-others { position: absolute; right: 4px; bottom: 4px; height: 17px; padding: 0 5px; border-radius: var(--r-full); display: flex; align-items: center; gap: 2px; background: var(--photo-scrim); color: var(--on-scrim); font-size: 8px; font-variant-numeric: tabular-nums; }
 .thumb-others svg { width: 10px; height: 10px; fill: var(--rec); }
 /* 下に浮かぶ「フィルムを作る」とカメラ */
 .phone-dock { position: absolute; left: 14px; right: 12px; bottom: 16px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
