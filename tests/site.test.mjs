@@ -965,6 +965,24 @@ test("support.html・guide.html: スクエアの撮り方と、撮影中のバ�
   assert.ok(capture.includes("最大10秒の動画を撮ります。正方形でも撮れます。"));
 });
 
+test("ホームの新着と、ログを開くと既読になることを、使い方・サポート・ポリシーに書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  for (const [question, phrases] of [
+    ["どのログに新しい動画が届いたか知りたい。", ["ホーム", "赤い文字", "そのログを開くと", "リアクションは", "最新の版"]],
+    ["見逃したお知らせをあとから見たい。", ["ログを開いたときも、そのログの動画とフィルムのお知らせは既読になります", "リアクションのお知らせは、通知欄を開くまで"]],
+  ]) {
+    const at = support.indexOf(`<dt>${question}</dt>`);
+    assert.ok(at >= 0, `「${question}」の質問がある`);
+    const answer = support.slice(at, support.indexOf("</dd>", at));
+    for (const phrase of phrases) assert.ok(answer.includes(phrase), `「${question}」に「${phrase}」`);
+  }
+  const find = read("guide.html").replaceAll("<wbr>", "").match(/<section class="section" id="find">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(find.includes("<h3>新着はホームで分かる</h3>"));
+  const privacy = read("privacy.html");
+  assert.ok(privacy.includes("<strong>ログを最後に開いた日時</strong>"));
+  assert.ok(privacy.includes("（ログの出来事、既読の位置、ログを最後に開いた日時）は、アカウントを削除しても残ります"));
+});
+
 test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
