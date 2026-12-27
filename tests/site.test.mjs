@@ -785,6 +785,7 @@ test("通報・ブロック・停止を、規約・ポリシー・サポート�
 
 test("terms.html: 改定は、変える内容と効力が生じる日を前もって知らせる(12条)", () => {
   const html = read("terms.html").replaceAll("<wbr>", "");
+  assert.ok(!html.includes("◯"), "公開する前に、改定日と適用日の「◯」を日付に直す");
   assert.match(html, /<h2 id="notice">改定のお知らせ<\/h2>/);
   assert.match(html, /\d{4}年\d{1,2}月\d{1,2}日に効力が生じます/);
   // これから使いはじめる人は「はじめる」で改定後の規約に同意するので、待たずに適用する(App Store での公開を、既存の人への予告の日まで待たないため)
@@ -988,6 +989,21 @@ test("ホームの新着と、ログを開くと既読になることを、使�
   const privacy = read("privacy.html");
   assert.ok(privacy.includes("<strong>ログを最後に開いた日時</strong>"));
   assert.ok(privacy.includes("（ログの出来事、既読の位置、ログを最後に開いた日時）は、アカウントを削除しても残ります"));
+});
+
+test("terms.html: アイコンの写真にも、権利・共有・配慮・禁止事項・違反の対応が当てはまる(アプリ 1.0.3)", () => {
+  const html = read("terms.html");
+  const article = (n) => html.match(new RegExp(`<h2>${n}\\. [\\s\\S]*?(?=<h2>)`))?.[0] ?? "";
+  for (const [n, phrase] of [
+    [5, "アイコンに付けた写真の権利は、撮影した人"], [6, "アイコンの写真は、同じログのメンバーに表示されます"],
+    [7, "写真をアイコンに付けるとき"], [8, "写っている人が望まない写真を、アイコンに付けること"],
+    [9, "動画やアイコンの写真を削除すること"],
+  ]) assert.ok(article(n).includes(phrase), `${n}条に「${phrase}」`);
+  // お知らせに並べた条は、本文の見出しと同じ番号・名前にする
+  const notice = html.match(/<h2 id="notice">[\s\S]*?(?=<h2>)/)?.[0] ?? "";
+  const listed = [...notice.matchAll(/<li>(\d+\. [^:<]+):/g)].map((m) => m[1]);
+  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["5", "6", "7", "8", "9"]);
+  for (const title of listed) assert.ok(html.includes(`<h2>${title}</h2>`), title);
 });
 
 test("アイコンの写真を、サポートとポリシーに書く(アプリ 1.0.3)", () => {
