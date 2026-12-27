@@ -785,7 +785,7 @@ test("通報・ブロック・停止を、規約・ポリシー・サポート�
 
 test("terms.html: 改定は、変える内容と効力が生じる日を前もって知らせる(12条)", () => {
   const html = read("terms.html").replaceAll("<wbr>", "");
-  assert.ok(!html.includes("◯"), "公開する前に、改定日と適用日の「◯」を日付に直す");
+  for (const page of ["terms.html", "privacy.html"]) assert.ok(!read(page).includes("◯"), `${page}: 公開する前に、改定日と適用日の「◯」を日付に直す`);
   assert.match(html, /<h2 id="notice">改定のお知らせ<\/h2>/);
   assert.match(html, /\d{4}年\d{1,2}月\d{1,2}日に効力が生じます/);
   // これから使いはじめる人は「はじめる」で改定後の規約に同意するので、待たずに適用する(App Store での公開を、既存の人への予告の日まで待たないため)
@@ -1002,8 +1002,25 @@ test("terms.html: アイコンの写真にも、権利・共有・配慮・禁�
   // お知らせに並べた条は、本文の見出しと同じ番号・名前にする
   const notice = html.match(/<h2 id="notice">[\s\S]*?(?=<h2>)/)?.[0] ?? "";
   const listed = [...notice.matchAll(/<li>(\d+\. [^:<]+):/g)].map((m) => m[1]);
-  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["5", "6", "7", "8", "9"]);
+  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["4", "5", "6", "7", "8", "9"]);
   for (const title of listed) assert.ok(html.includes(`<h2>${title}</h2>`), title);
+});
+
+// 広告はまだ無い。入れるときに再同意を求めずに済むよう、「広告には使わない」と言い切らない。動画と写真は広告に使わない約束は残す
+test("広告: いまは無いこと・今後表示することがあること・動画と写真を使わないことを、規約とポリシーに書く", () => {
+  const terms = read("terms.html");
+  const privacy = read("privacy.html");
+  for (const [page, html] of [["terms", terms], ["privacy", privacy]]) {
+    for (const phrase of ["いまは、本アプリに広告を表示していません。", "今後、広告を表示することがあります。"]) assert.ok(html.includes(phrase), `${page}: ${phrase}`);
+  }
+  for (const phrase of [
+    "動画、アイコンの写真、タグ、キャプションは、広告に使わず、広告の会社にも渡しません。",
+    "端末の確認画面で許可をいただいた場合を除いて行いません。",
+    "送る情報、送り先の会社の名前、使い道を、始める前にこのページでお知らせします。",
+    "変える内容と適用する日を、前もってお知らせします。",
+  ]) assert.ok(privacy.includes(phrase), phrase);
+  // 前の約束は、変えたことを知らせる文の中でだけ引く
+  assert.equal(privacy.split("広告を目的とした追跡には使いません").length - 1, 1);
 });
 
 test("アイコンの写真を、サポートとポリシーに書く(アプリ 1.0.3)", () => {
