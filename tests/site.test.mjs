@@ -990,6 +990,19 @@ test("ホームの新着と、ログを開くと既読になることを、使�
   assert.ok(privacy.includes("（ログの出来事、既読の位置、ログを最後に開いた日時）は、アカウントを削除しても残ります"));
 });
 
+test("アイコンの写真を、サポートとポリシーに書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  const at = support.indexOf("<dt>自分のアイコンに写真を付けたい。</dt>");
+  assert.ok(at >= 0);
+  const answer = support.slice(at, support.indexOf("</dd>", at));
+  for (const phrase of ["「写真を撮る」", "「ライブラリから選ぶ」", "「写真を削除」", "同じログのメンバーにだけ", "最新の版"]) assert.ok(answer.includes(phrase), phrase);
+  const privacy = read("privacy.html");
+  assert.ok(privacy.includes("<strong>アイコンの写真（任意）</strong>"));
+  assert.ok(!privacy.includes("端末の写真ライブラリの中身は取得しません"), "選んだ1枚は受け取るので、前の言い切りは残さない");
+  assert.ok(privacy.includes("選んだ1枚だけを受け取り、切り抜いたものだけを保存します"));
+  assert.ok(privacy.includes("<li>アイコンの写真</li>"), "アカウントの削除で消すもの");
+});
+
 test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
