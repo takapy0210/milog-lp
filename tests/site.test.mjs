@@ -930,6 +930,21 @@ test("support.html: 招待リンク・ログの編集・フィルムから外す
   }
 });
 
+test("support.html・guide.html: 月別と「↑ TOP」、撮影時間の選び方を書く(アプリ 1.0.2)", () => {
+  const html = read("support.html").replaceAll("<wbr>", "");
+  const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
+  for (const [q, phrases] of [
+    ["昔の動画をすぐに見たい。", ["左下の丸いボタン", "月ごと", "「↑ TOP」", "同じ月", "最新の版"]],
+    ["撮影時間を変えたい。", ["「撮影時間」", "2秒・5秒・7秒・10秒", "自動で止まります", "最新の版"]],
+    ["動画の左上に出る日付を変えたい。消したい。", ["はじめの設定は「撮影日」"]],
+  ]) {
+    for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
+  }
+  const guide = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
+  const find = guide.match(/<section class="section" id="find">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(find.includes("<h3>月別で昔の動画へ移る</h3><p>ログの左下のボタンで月ごとの一覧に替え、見たい動画を押します。</p>"));
+});
+
 test("index.html: 招待リンク・ログのアイコン・フィルムから外せることを書く", () => {
   const plain = read("index.html").replaceAll("<wbr>", "").replaceAll("&nbsp;", " ").replace(/<span class="nw">|<\/span>/g, "");
   for (const phrase of ["招待リンクを送るだけで、同じログに参加できます。", "45種類のアイコン", "入れたくない動画は、チェックを外すだけ。"]) assert.ok(plain.includes(phrase), phrase);
