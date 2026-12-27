@@ -894,8 +894,8 @@ test("support.html: リアクションの付け方・見える人・取り消し
   const html = read("support.html").replaceAll("<wbr>", "");
   const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
   for (const [q, phrases] of [
-    ["動画にリアクションを付けたい。", ["メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下にある点線の笑顔"]],
-    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "同じ絵文字をもう一度選んでください", "お知らせからも消えます"]],
+    ["動画にリアクションを付けたい。", ["メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下にある点線の笑顔", "再生しているときは、画面の右下"]],
+    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "再生の画面では、左下", "サムネイルか再生の画面の右下", "同じ絵文字をもう一度選んでください", "お知らせからも消えます"]],
     ["見逃したお知らせをあとから見たい。", ["あなたの動画にリアクションが付いたこと"]],
     ["通知を止めたい。", ["あなたの動画にリアクションが付いたときに届きます", "「自分の動画へのリアクション」を種類ごとにオフにできます"]],
   ]) {
@@ -950,10 +950,25 @@ test("index.html: 招待リンク・ログのアイコン・フィルムから�
   for (const phrase of ["招待リンクを送るだけで、同じログに参加できます。", "45種類のアイコン", "入れたくない動画は、チェックを外すだけ。"]) assert.ok(plain.includes(phrase), phrase);
 });
 
+test("support.html・guide.html: スクエアの撮り方と、撮影中のバーを書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  for (const [question, phrases] of [
+    ["正方形の動画を撮りたい。", ["撮影ボタンの近くにある2つの四角", "枠の中に見えている範囲が、そのまま動画になります", "次に撮るときも", "最新の版"]],
+    ["撮影時間を変えたい。", ["上のふちにバーが伸び", "端まで届くと"]],
+  ]) {
+    const at = support.indexOf(`<dt>${question}</dt>`);
+    assert.ok(at >= 0, `「${question}」の質問がある`);
+    const answer = support.slice(at, support.indexOf("</dd>", at));
+    for (const phrase of phrases) assert.ok(answer.includes(phrase), `「${question}」に「${phrase}」`);
+  }
+  const capture = read("guide.html").replaceAll("<wbr>", "").match(/<section class="section[^"]*" id="capture">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(capture.includes("最大10秒の動画を撮ります。正方形でも撮れます。"));
+});
+
 test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
-  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルの右下から、5つの絵文字から1つを付けられます。</p>"));
+  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルや再生画面の右下で、5つの絵文字から1つを付けられます。</p>"));
   assert.ok(section("film").includes("BGMも6曲から選べます。"));
 });
 
