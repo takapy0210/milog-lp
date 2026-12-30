@@ -818,7 +818,7 @@ test("guide.html: 書いてある手順と数字は、アプリと同じ", () =>
   const section = (id) => plain.match(new RegExp(`<section class="section[^"]*" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
   // ログを作る・招待リンクを送る・リンクから参加する(1.0.1 の次の版。docs/app-spec.md「招待リンク」)
   const share = section("share");
-  for (const phrase of ["ホームの「＋」から、名前とアイコンを決めます。", "ログを作ると出る「招待を送る」から、招待リンクを送ります。", "リンクを開いて、「アプリで開く」「参加する」の順に押します。", "ログの右上の「…」の「メンバーと招待」", "1つのログに12人まで"]) {
+  for (const phrase of ["ホームの「＋」から、名前とアイコンを決めます。", "ログを作ると出る「招待を送る」から、招待リンクを送ります。", "リンクを開いて、「アプリで開く」「参加する」の順に押します。", "はじめての人は、コードをコピーしてアプリを入れ、最初の画面で「ペースト」を押します。", "ログの右上の「…」の「メンバーと招待」", "1つのログに12人まで"]) {
     assert.ok(share.includes(phrase), `share に「${phrase}」`);
   }
   // 撮るのは最大10秒(設定で短くできるので「10秒の動画」と言い切らない)。送信は待たずに次へ
@@ -951,6 +951,28 @@ test("support.html・guide.html: 月別と「↑ TOP」、撮影時間の選び�
   const guide = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const find = guide.match(/<section class="section" id="find">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.ok(find.includes("<h3>月別で昔の動画へ移る</h3><p>ログの左下のボタンで月ごとの一覧に替え、見たい動画を押します。</p>"));
+});
+
+test("ウィジェット・はじめての人の参加・AI の確認の時期・月別のボタンの出る条件を書く(アプリ 1.0.4)", () => {
+  const support = read("support.html");
+  for (const [question, phrases] of [
+    ["ホーム画面にウィジェットを置きたい。", ["「この1週間のフィルム」", "「すぐ撮る」", "「ログを選んで撮る」", "「ウィジェットを編集」", "アプリを開いたときに新しくなります", "iOS 16", "最新の版"]],
+    ["家族や友だちと同じログに撮りためたい。", ["「コードをコピーして、App Storeへ」", "「ペースト」", "名前を決めて「参加する」"]],
+    ["昔の動画をすぐに見たい。", ["動画が少なく、すべて同じ月のログでは"]],
+    ["AIに動画を送りたくない。", ["最初に動画を送るときの確認で「使わない」"]],
+  ]) {
+    const at = support.indexOf(`<dt>${question}</dt>`);
+    assert.ok(at >= 0, `「${question}」の質問がある`);
+    const answer = support.slice(at, support.indexOf("</dd>", at));
+    for (const phrase of phrases) assert.ok(answer.includes(phrase), `「${question}」に「${phrase}」`);
+  }
+  const guide = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
+  assert.ok(guide.includes("<h3>ホーム画面からすぐ開く</h3>"));
+  assert.ok(guide.includes("最初に動画を送るときに選び、あとから設定で変えられます。"));
+  const privacy = read("privacy.html");
+  assert.ok(privacy.includes("この解析を使うかどうかは、最初に動画を送るときの確認で選べ、"));
+  assert.ok(!privacy.includes("アプリの最初の確認"));
+  assert.ok(privacy.includes("ホーム画面のウィジェットに出すため、"));
 });
 
 test("index.html: 招待リンク・ログのアイコン・フィルムから外せることを書く", () => {
