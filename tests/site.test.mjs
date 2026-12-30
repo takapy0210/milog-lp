@@ -1112,10 +1112,10 @@ test("join.html: コードがあれば、アプリを開くリンクとコード
   assert.ok(html.includes(SITE.appStoreUrl));
 });
 
-test("join.html: アプリの無い人が先に押すとエラーになるので、「アプリで開く」より App Store を先に、目立つ形で置く", () => {
+test("join.html: アプリの無い人が先に押すとエラーになるので、「アプリで開く」より App Store を先に置く", () => {
   const html = read("join.html");
   const store = html.indexOf('<a class="button" id="copy-store" href="https://apps.apple.com/jp/app/id6843539352"');
-  const open = html.indexOf('<a class="button button-ghost" id="open-app">');
+  const open = html.indexOf('id="open-app"');
   assert.ok(html.indexOf("<h2>はじめての方</h2>") > 0);
   assert.ok(store > 0 && open > store);
 });
@@ -1138,4 +1138,15 @@ test("join.js: App Store へ移る前に招待コードをコピーする。で�
   // 案内を出したあとは、もう一度押せば移れる
   const again = { preventDefault() { assert.fail("止めない"); } };
   join_.onStore(ng.doc, "#abcd2345", again);
+});
+
+test("join.html: 「はじめての方」と「アプリを入れてある方」をカードに分け、どちらのボタンも塗りにする(枠線だけだと気づかれない)", () => {
+  const cards = [...read("join.html").matchAll(/<section class="card join-card">([\s\S]*?)<\/section>/g)].map((m) => m[1]);
+  assert.equal(cards.length, 2);
+  for (const [i, title] of ["はじめての方", "アプリを入れてある方"].entries()) {
+    assert.ok(cards[i].includes(`<h2>${title}</h2>`), title);
+    assert.equal(cards[i].match(/<a class="button"/g)?.length, 1, `${title}のボタンは1つ`);
+    assert.ok(!cards[i].includes("button-ghost"), title);
+  }
+  assert.ok(cards[1].includes('id="open-app"'));
 });
