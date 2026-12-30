@@ -943,7 +943,7 @@ test("support.html・guide.html: 月別と「↑ TOP」、撮影時間の選び�
   const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
   for (const [q, phrases] of [
     ["昔の動画をすぐに見たい。", ["左下の丸いボタン", "月ごと", "「↑ TOP」", "同じ月", "最新の版"]],
-    ["撮影時間を変えたい。", ["「撮影時間」", "2秒・5秒・7秒・10秒", "自動で止まります", "最新の版"]],
+    ["撮影時間を変えたい。", ["撮影画面の、秒数のボタン", "「撮影時間」", "2秒・5秒・7秒・10秒", "自動で止まります", "最新の版"]],
     ["動画の左上に出る日付を変えたい。消したい。", ["はじめの設定は「撮影日」"]],
   ]) {
     for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
@@ -993,6 +993,8 @@ test("support.html・guide.html: スクエアの撮り方と、撮影中のバ�
   }
   const capture = read("guide.html").replaceAll("<wbr>", "").match(/<section class="section[^"]*" id="capture">[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.ok(capture.includes("最大10秒の動画を撮ります。正方形でも撮れます。"));
+  // 撮影画面の秒数のボタンはアプリ 1.0.4 から
+  assert.ok(capture.includes("撮る長さも、撮影画面で選べます。"));
 });
 
 test("ホームの新着と、ログを開くと既読になることを、使い方・サポート・ポリシーに書く(アプリ 1.0.3)", () => {
