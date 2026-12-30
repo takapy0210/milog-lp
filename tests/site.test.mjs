@@ -1002,7 +1002,9 @@ test("terms.html: アイコンの写真にも、権利・共有・配慮・禁�
   // お知らせに並べた条は、本文の見出しと同じ番号・名前にする
   const notice = html.match(/<h2 id="notice">[\s\S]*?(?=<h2>)/)?.[0] ?? "";
   const listed = [...notice.matchAll(/<li>(\d+\. [^:<]+):/g)].map((m) => m[1]);
-  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["4", "5", "6", "7", "8", "9"]);
+  // 今回の6つと、適用日(2027-01-03)の前に次の改定を載せたので残している前回の4つ。前回の分は、適用日を過ぎたあとの改定で外してよい
+  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["4", "5", "6", "7", "8", "9", "1", "5", "6", "9"]);
+  assert.match(notice, /前回（2026年12月25日）の改定は、その日より前から使っている方には、2027年1月3日に効力が生じます。/);
   for (const title of listed) assert.ok(html.includes(`<h2>${title}</h2>`), title);
 });
 
