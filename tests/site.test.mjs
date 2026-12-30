@@ -1089,3 +1089,11 @@ test("join.html: コードがあれば、アプリを開くリンクとコード
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.ok(html.includes(SITE.appStoreUrl));
 });
+
+test("join.html: アプリの無い人が先に押すとエラーになるので、「アプリで開く」より App Store を先に、目立つ形で置く", () => {
+  const html = read("join.html");
+  const store = html.indexOf('<a class="button" href="https://apps.apple.com/jp/app/id6843539352"');
+  const open = html.indexOf('<a class="button button-ghost" id="open-app">');
+  assert.ok(html.indexOf("<h2>はじめての方</h2>") > 0);
+  assert.ok(store > 0 && open > store);
+});
