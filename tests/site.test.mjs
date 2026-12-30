@@ -785,6 +785,7 @@ test("通報・ブロック・停止を、規約・ポリシー・サポート�
 
 test("terms.html: 改定は、変える内容と効力が生じる日を前もって知らせる(12条)", () => {
   const html = read("terms.html").replaceAll("<wbr>", "");
+  for (const page of ["terms.html", "privacy.html"]) assert.ok(!read(page).includes("◯"), `${page}: 公開する前に、改定日と適用日の「◯」を日付に直す`);
   assert.match(html, /<h2 id="notice">改定のお知らせ<\/h2>/);
   assert.match(html, /\d{4}年\d{1,2}月\d{1,2}日に効力が生じます/);
   // これから使いはじめる人は「はじめる」で改定後の規約に同意するので、待たずに適用する(App Store での公開を、既存の人への予告の日まで待たないため)
@@ -877,29 +878,36 @@ test("トップとサポートから、使い方のページへ行ける", () =>
 });
 
 // リアクション(アプリ 1.0.1。docs/superpowers/specs/2026-12-25-milog-reactions-design.md)。絵文字は置かず、アプリの読み上げと同じ名前で書く
-test("privacy.html: 動画に付けたリアクションの、集める項目・使い道・見える人・消えるときを書く", () => {
+test("privacy.html: 動画やフィルムに付けたリアクションの、集める項目・使い道・見える人・消えるときを書く", () => {
   const html = read("privacy.html").replaceAll("<wbr>", "");
   const section = (n) => html.match(new RegExp(`<h2>${n}\\. [\\s\\S]*?(?=<h2>)`))?.[0] ?? "";
   for (const [n, phrases] of [
-    [1, ["<strong>動画に付けたリアクション</strong>: 誰が、どの動画に、どの種類の絵文字を付けたかと、その日時", "どの動画にどのリアクションを付けたか"]],
-    [2, ["動画に付いたリアクションを、ログのメンバーに表示し"]],
-    [4, ["その動画が入っているログに、いまあなたと一緒にいるメンバーに表示されます", "動画を送った人の通知欄", "リアクションの通知を受け取る設定にしているときは、同じ内容が通知でも届きます", "フィルム（名前・期間・絞り込むタグ・BGMの種類・表示する日付の形式）は"]],
-    [6, ["取り消すと、サーバーからも、動画を送った人の通知欄からも消えます", "キャプション・タグ・解析の結果、付いたリアクションを、サーバーからも自動で消します", "<li>あなたが動画に付けたリアクションと、あなたの動画に付いたリアクション</li>"]],
+    [1, ["<strong>動画やフィルムに付けたリアクション</strong>: 誰が、どの動画やフィルムに、どの種類の絵文字を付けたかと、その日時", "どの動画やフィルムにどのリアクションを付けたか"]],
+    [2, ["動画やフィルムに付いたリアクションを、ログのメンバーに表示し"]],
+    [4, ["その動画やフィルムが入っているログに、いまあなたと一緒にいるメンバーに表示されます", "動画を送った人やフィルムを作った人の通知欄", "リアクションの通知を受け取る設定にしているときは、同じ内容が通知でも届きます", "フィルム（名前・期間・絞り込むタグ・BGMの種類・表示する日付の形式）と、作った人のユーザー名は"]],
+    [6, ["取り消すと、サーバーからも、動画を送った人やフィルムを作った人の通知欄からも消えます", "キャプション・タグ・解析の結果、付いたリアクションを、サーバーからも自動で消します", "<li>あなたが動画やフィルムに付けたリアクションと、あなたの動画に付いたリアクション</li>"]],
   ]) {
     for (const phrase of phrases) assert.ok(section(n).includes(phrase), `${n} 章に「${phrase}」が無い`);
   }
 });
 
-test("support.html: リアクションの付け方・見える人・取り消し方と、お知らせに載るが通知は届かないこと", () => {
+test("support.html: リアクションの付け方・見える人・取り消し方と、お知らせと通知(アプリ 1.0.3 の見た目に合わせる)", () => {
   const html = read("support.html").replaceAll("<wbr>", "");
   const dd = (q) => html.match(new RegExp(`<dt>${q}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))?.[1] ?? "";
   for (const [q, phrases] of [
-    ["動画にリアクションを付けたい。", ["メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下にある点線の笑顔"]],
-    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "同じ絵文字をもう一度選んでください", "お知らせからも消えます"]],
-    ["見逃したお知らせをあとから見たい。", ["あなたの動画にリアクションが付いたこと"]],
-    ["通知を止めたい。", ["あなたの動画にリアクションが付いたときに届きます", "「自分の動画へのリアクション」を種類ごとにオフにできます"]],
+    ["動画やフィルムにリアクションを付けたい。", ["付けると点線の笑顔が消える", "1つのフィルムに1人1つ", "メンバーが2人以上のログ", "「笑った」「ハート」「泣いた」「きらきら」「うるうる」", "1つの動画に1人1つ", "サムネイルの右下にある点線の笑顔", "再生しているときは、画面の右下"]],
+    ["リアクションは誰に見えますか。取り消せますか。", ["いま一緒にいるメンバー", "多い順に3種類まで", "2人以上が付けると人数も", "再生の画面では左下に、全画面のフィルムでは右下に", "右下のリアクションを押し", "大きく出ている絵文字", "フィルムを作った人", "お知らせからも消えます"]],
+    ["見逃したお知らせをあとから見たい。", ["あなたの動画やフィルムにリアクションが付いたこと"]],
+    ["通知を止めたい。", ["あなたの動画やフィルムにリアクションが付いたときに届きます", "「自分へのリアクション」を種類ごとにオフにできます"]],
   ]) {
     for (const phrase of phrases) assert.ok(dd(q).includes(phrase), `「${q}」に「${phrase}」が無い`);
+  }
+});
+
+test("privacy.html: フィルムのリアクションと作った人の、保存・表示・消え方を書いている(アプリ 1.0.3)", () => {
+  const html = read("privacy.html");
+  for (const phrase of ["どの動画やフィルムに、どの種類の絵文字を", "作った人のユーザー名は、そのログのメンバー全員に", "フィルムに付いたリアクションも一緒に消えます", "動画を送った人やフィルムを作った人の通知欄からも消えます"]) {
+    assert.ok(html.includes(phrase), `「${phrase}」が無い`);
   }
 });
 
@@ -950,10 +958,90 @@ test("index.html: 招待リンク・ログのアイコン・フィルムから�
   for (const phrase of ["招待リンクを送るだけで、同じログに参加できます。", "45種類のアイコン", "入れたくない動画は、チェックを外すだけ。"]) assert.ok(plain.includes(phrase), phrase);
 });
 
+test("support.html・guide.html: スクエアの撮り方と、撮影中のバーを書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  for (const [question, phrases] of [
+    ["正方形の動画を撮りたい。", ["撮影ボタンの近くにある2つの四角", "枠の中に見えている範囲が、そのまま動画になります", "次に撮るときも", "最新の版"]],
+    ["撮影時間を変えたい。", ["上のふちにバーが伸び", "端まで届くと"]],
+  ]) {
+    const at = support.indexOf(`<dt>${question}</dt>`);
+    assert.ok(at >= 0, `「${question}」の質問がある`);
+    const answer = support.slice(at, support.indexOf("</dd>", at));
+    for (const phrase of phrases) assert.ok(answer.includes(phrase), `「${question}」に「${phrase}」`);
+  }
+  const capture = read("guide.html").replaceAll("<wbr>", "").match(/<section class="section[^"]*" id="capture">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(capture.includes("最大10秒の動画を撮ります。正方形でも撮れます。"));
+});
+
+test("ホームの新着と、ログを開くと既読になることを、使い方・サポート・ポリシーに書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  for (const [question, phrases] of [
+    ["どのログに新しい動画が届いたか知りたい。", ["ホーム", "赤い文字", "そのログを開くと", "リアクションは", "最新の版"]],
+    ["見逃したお知らせをあとから見たい。", ["ログを開いたときも、そのログの動画とフィルムのお知らせは既読になります", "リアクションのお知らせは、通知欄を開くまで"]],
+  ]) {
+    const at = support.indexOf(`<dt>${question}</dt>`);
+    assert.ok(at >= 0, `「${question}」の質問がある`);
+    const answer = support.slice(at, support.indexOf("</dd>", at));
+    for (const phrase of phrases) assert.ok(answer.includes(phrase), `「${question}」に「${phrase}」`);
+  }
+  const find = read("guide.html").replaceAll("<wbr>", "").match(/<section class="section" id="find">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(find.includes("<h3>新着はホームで分かる</h3>"));
+  const privacy = read("privacy.html");
+  assert.ok(privacy.includes("<strong>ログを最後に開いた日時</strong>"));
+  assert.ok(privacy.includes("（ログの出来事、既読の位置、ログを最後に開いた日時）は、アカウントを削除しても残ります"));
+});
+
+test("terms.html: アイコンの写真にも、権利・共有・配慮・禁止事項・違反の対応が当てはまる(アプリ 1.0.3)", () => {
+  const html = read("terms.html");
+  const article = (n) => html.match(new RegExp(`<h2>${n}\\. [\\s\\S]*?(?=<h2>)`))?.[0] ?? "";
+  for (const [n, phrase] of [
+    [5, "アイコンに付けた写真の権利は、撮影した人"], [6, "アイコンの写真は、同じログのメンバーに表示されます"],
+    [7, "写真をアイコンに付けるとき"], [8, "写っている人が望まない写真を、アイコンに付けること"],
+    [9, "動画やアイコンの写真を削除すること"],
+  ]) assert.ok(article(n).includes(phrase), `${n}条に「${phrase}」`);
+  // お知らせに並べた条は、本文の見出しと同じ番号・名前にする
+  const notice = html.match(/<h2 id="notice">[\s\S]*?(?=<h2>)/)?.[0] ?? "";
+  const listed = [...notice.matchAll(/<li>(\d+\. [^:<]+):/g)].map((m) => m[1]);
+  // 今回の6つと、適用日(2027-01-03)の前に次の改定を載せたので残している前回の4つ。前回の分は、適用日を過ぎたあとの改定で外してよい
+  assert.deepEqual(listed.map((t) => t.split(".")[0]), ["4", "5", "6", "7", "8", "9", "1", "5", "6", "9"]);
+  assert.match(notice, /前回（2026年12月25日）の改定は、その日より前から使っている方には、2027年1月3日に効力が生じます。/);
+  for (const title of listed) assert.ok(html.includes(`<h2>${title}</h2>`), title);
+});
+
+// 広告はまだ無い。入れるときに再同意を求めずに済むよう、「広告には使わない」と言い切らない。動画と写真は広告に使わない約束は残す
+test("広告: いまは無いこと・今後表示することがあること・動画と写真を使わないことを、規約とポリシーに書く", () => {
+  const terms = read("terms.html");
+  const privacy = read("privacy.html");
+  for (const [page, html] of [["terms", terms], ["privacy", privacy]]) {
+    for (const phrase of ["いまは、本アプリに広告を表示していません。", "今後、広告を表示することがあります。"]) assert.ok(html.includes(phrase), `${page}: ${phrase}`);
+  }
+  for (const phrase of [
+    "動画、アイコンの写真、タグ、キャプションは、広告に使わず、広告の会社にも渡しません。",
+    "端末の確認画面で許可をいただいた場合を除いて行いません。",
+    "送る情報、送り先の会社の名前、使い道を、始める前にこのページでお知らせします。",
+    "変える内容と適用する日を、前もってお知らせします。",
+  ]) assert.ok(privacy.includes(phrase), phrase);
+  // 前の約束は、変えたことを知らせる文の中でだけ引く
+  assert.equal(privacy.split("広告を目的とした追跡には使いません").length - 1, 1);
+});
+
+test("アイコンの写真を、サポートとポリシーに書く(アプリ 1.0.3)", () => {
+  const support = read("support.html");
+  const at = support.indexOf("<dt>自分のアイコンに写真を付けたい。</dt>");
+  assert.ok(at >= 0);
+  const answer = support.slice(at, support.indexOf("</dd>", at));
+  for (const phrase of ["「写真を撮る」", "「ライブラリから選ぶ」", "「写真を削除」", "同じログのメンバーにだけ", "最新の版"]) assert.ok(answer.includes(phrase), phrase);
+  const privacy = read("privacy.html");
+  assert.ok(privacy.includes("<strong>アイコンの写真（任意）</strong>"));
+  assert.ok(!privacy.includes("端末の写真ライブラリの中身は取得しません"), "選んだ1枚は受け取るので、前の言い切りは残さない");
+  assert.ok(privacy.includes("選んだ1枚だけを受け取り、切り抜いたものだけを保存します"));
+  assert.ok(privacy.includes("<li>アイコンの写真</li>"), "アカウントの削除で消すもの");
+});
+
 test("guide.html: リアクションは見返す・さがすの節に、BGM はフィルムの節に短く書く", () => {
   const plain = read("guide.html").replaceAll("<wbr>", "").replace(/<span class="nw">|<\/span>/g, "");
   const section = (id) => plain.match(new RegExp(`<section class="section" id="${id}">[\\s\\S]*?</section>`))?.[0] ?? "";
-  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルの右下から、5つの絵文字から1つを付けられます。</p>"));
+  assert.ok(section("find").includes("<h3>リアクションを付ける</h3><p>メンバーが2人以上のログでは、サムネイルや再生画面の右下で、5つの絵文字から1つを付けられます。フィルムにも付けられます。</p>"));
   assert.ok(section("film").includes("BGMも6曲から選べます。"));
 });
 
@@ -963,6 +1051,7 @@ test("guide.html: スマホの絵のサムネイルは、右上に撮った人�
   assert.equal((grid.match(/class="thumb-who /g) ?? []).length, 9);
   assert.equal((grid.match(/class="thumb-(?:react|others)"/g) ?? []).length, 9, "札は 1 つの動画に 1 つ");
   assert.ok(grid.includes('class="thumb-others"') && grid.includes('class="thumb-react"'));
+  assert.equal((grid.match(/<svg class="smile"/g) ?? []).length, 1, "ほかの人だけが付けた動画には、自分がまだの印も出る(アプリ 1.0.3)");
   assert.equal((grid.match(/<span class="thumb-day"><small>2026<\/small>12\.\d\d<\/span>/g) ?? []).length, 9, "日付の初めの設定は撮影日");
   const css = read("styles.css");
   // フィルムの節の「みんなが撮った動画」も同じ部品なので、右上にそろう

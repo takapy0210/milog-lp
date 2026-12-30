@@ -241,6 +241,8 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .thumb-react svg { width: 12px; height: 12px; fill: none; stroke: var(--on-scrim); stroke-width: 2; stroke-linecap: round; }
 .thumb-others { position: absolute; right: 4px; bottom: 4px; height: 17px; padding: 0 5px; border-radius: var(--r-full); display: flex; align-items: center; gap: 2px; background: var(--photo-scrim); color: var(--on-scrim); font-size: 8px; font-variant-numeric: tabular-nums; }
 .thumb-others svg { width: 10px; height: 10px; fill: var(--rec); }
+/* 自分がまだ付けていない印(アプリ 1.0.3 から、ほかの人の絵文字の右端に出る) */
+.thumb-others .smile { width: 12px; height: 12px; margin-right: -2px; fill: none; stroke: var(--on-scrim); stroke-width: 2; stroke-linecap: round; }
 /* 下に浮かぶ「フィルムを作る」とカメラ */
 .phone-dock { position: absolute; left: 14px; right: 12px; bottom: 16px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .phone-film { height: 38px; padding: 0 14px 0 8px; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 8px; }
