@@ -14,6 +14,30 @@
     return "milog://new?code=" + code;
   }
 
+  // 押した瞬間に写し終える方法で書き込む(すぐ App Store に移るので、待つ書き方だと間に合わないことがある)
+  function copyCode(doc, code) {
+    var box = doc.createElement("textarea");
+    box.value = code;
+    box.setAttribute("readonly", "");
+    box.className = "copy-box";
+    doc.body.appendChild(box);
+    box.select();
+    box.setSelectionRange(0, code.length);
+    var done = false;
+    try { done = doc.execCommand("copy"); } catch { done = false; }
+    box.remove();
+    return done;
+  }
+
+  // コピーできなかったら App Store へ移らずに、手でコピーしてもらう案内を出す。もう一度押せば移る
+  function onStore(doc, hash, event) {
+    var note = doc.getElementById("copy-failed");
+    var code = inviteCode(hash);
+    if (!code || !note.hidden || copyCode(doc, code)) return;
+    note.hidden = false;
+    event.preventDefault();
+  }
+
   function show(doc, hash) {
     var code = inviteCode(hash);
     doc.getElementById("invite").hidden = !code;
@@ -24,10 +48,13 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { inviteCode: inviteCode, appLink: appLink, show: show };
+    module.exports = { inviteCode: inviteCode, appLink: appLink, show: show, onStore: onStore };
   } else {
     var update = function () { show(root.document, root.location.hash); };
     root.addEventListener("hashchange", update);
+    root.document.getElementById("copy-store").addEventListener("click", function (event) {
+      onStore(root.document, root.location.hash, event);
+    });
     update();
   }
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1092,8 +1092,28 @@ test("join.html: コードがあれば、アプリを開くリンクとコード
 
 test("join.html: アプリの無い人が先に押すとエラーになるので、「アプリで開く」より App Store を先に、目立つ形で置く", () => {
   const html = read("join.html");
-  const store = html.indexOf('<a class="button" href="https://apps.apple.com/jp/app/id6843539352"');
+  const store = html.indexOf('<a class="button" id="copy-store" href="https://apps.apple.com/jp/app/id6843539352"');
   const open = html.indexOf('<a class="button button-ghost" id="open-app">');
   assert.ok(html.indexOf("<h2>はじめての方</h2>") > 0);
   assert.ok(store > 0 && open > store);
+});
+
+test("join.js: App Store へ移る前に招待コードをコピーする。できなければ移らずに、手でコピーする案内を出す", () => {
+  const run = (copies) => {
+    const box = { setAttribute() {}, select() {}, setSelectionRange() {}, remove() { this.removed = true; } };
+    const note = { hidden: true };
+    const doc = { createElement: () => box, body: { appendChild() {} }, execCommand: () => copies, getElementById: () => note };
+    const event = { stopped: false, preventDefault() { this.stopped = true; } };
+    join_.onStore(doc, "#abcd2345", event);
+    return { box, note, event, doc };
+  };
+  const ok = run(true);
+  assert.equal(ok.box.value, "ABCD2345");
+  assert.ok(ok.box.removed);
+  assert.deepEqual([ok.note.hidden, ok.event.stopped], [true, false]);
+  const ng = run(false);
+  assert.deepEqual([ng.note.hidden, ng.event.stopped], [false, true]);
+  // 案内を出したあとは、もう一度押せば移れる
+  const again = { preventDefault() { assert.fail("止めない"); } };
+  join_.onStore(ng.doc, "#abcd2345", again);
 });
