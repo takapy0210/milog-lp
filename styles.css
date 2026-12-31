@@ -454,9 +454,9 @@ main { --scene: url("./assets/scenes/family.webp"); }
 /* 招待リンクのページ(join.html) */
 #invite { display: grid; gap: 16px; }
 .join [hidden] { display: none; }
+.copy-box { position: fixed; top: 0; left: 0; opacity: 0; font-size: 16px; }
 .join-card { padding: 20px 16px; gap: 14px; }
 .join-card h2 { margin-top: 0; }
 .join-card .button { width: 100%; max-width: 360px; padding: 0 4px; text-align: center; }
-.join-steps { gap: 16px; }
-.join-steps .button { margin-top: 8px; }
+@media (max-width: 340px) { .join-card .button { font-size: 15px; } }
 .join-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.08em; -webkit-user-select: all; user-select: all; }
