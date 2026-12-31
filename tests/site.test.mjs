@@ -455,7 +455,12 @@ test("index.html: 訴求(私が知らない私たちの思い出・それぞれ�
   const h1 = text(html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "");
   assert.equal(h1, "私が知らない、私たちの思い出。");
   const lead = text(html.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
-  assert.equal(lead, "同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。ひとりひとりの思い出を繋げて、みんなの思い出にしませんか？");
+  assert.equal(lead, "同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。");
+  // 見出しだけでは動画のアプリと分からないので、すぐ下にサブコピーを置く。説明文で同じことを 2 度言わない(2026-12-31)
+  const hero = html.match(/<section class="section hero">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(hero, /<\/h1>\s*<\/div>\s*<p class="hero-sub">[\s\S]*?<\/p>\s*<p class="lead">/, "見出し → サブ → 説明文の順");
+  assert.equal(text(hero.match(/<p class="hero-sub">([\s\S]*?)<\/p>/)?.[1] ?? ""), "ひとりひとりの動画をつなげて、みんなの思い出に。");
+  assert.equal(text(hero).split("みんなの思い出に").length, 2, "ヒーローで 1 度だけ");
   // 説明文(meta description・og:description)もヒーローの文に合わせる
   assert.ok(html.includes('<meta property="og:description" content="家族や友だち、それぞれ撮った動画が、1本のフィルムに。AIが自動で整理するから見返したい瞬間もテキストで探せます。">'));
   assert.ok(html.includes('<meta name="description" content="同じ時間を過ごしていても見ている景色は少しずつ違う。家族や友だち、それぞれ撮った動画が1本のフィルムになり、'));

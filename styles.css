@@ -143,6 +143,8 @@ h1, h2, h3, .brand, .button, .chip, .step-no { font-family: var(--font-round); }
 .hero > .wrap { gap: 40px; align-items: center; }
 .hero-copy { display: grid; gap: 20px; justify-items: start; }
 .hero-head { display: grid; gap: 20px; justify-items: start; }
+/* 見出しのすぐ下のサブコピー。幅が足りれば 1 行、足りなければ「つなげて、」のあとで 2 行にする */
+.hero-sub { font-family: var(--font-round); font-size: clamp(18px, 2.05vw, 23px); line-height: 1.5; font-weight: 700; letter-spacing: -0.01em; }
 .hero-actions { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
 .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
 .cta-row p { margin: 0; }
@@ -435,7 +437,8 @@ main { --scene: url("./assets/scenes/family.webp"); }
 .hero-copy > *, .hero .scenes { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
 .hero-copy > :nth-child(3) { animation-delay: 0.16s; }
-.hero .scenes { animation-delay: 0.24s; }
+.hero-copy > :nth-child(4) { animation-delay: 0.24s; }
+.hero .scenes { animation-delay: 0.32s; }
 
 @media (min-width: 720px) and (hover: hover) and (pointer: fine) {
   .qr-pop { display: block; }
